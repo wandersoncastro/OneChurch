@@ -2,7 +2,7 @@
 
 A implementação principal está em **`apps/onechurch`**, com **React Native + Expo + TypeScript**. Web e aplicativos usam o mesmo Supabase para autenticação, PostgreSQL e armazenamento privado. A versão web está configurada para Vercel.
 
-Os projetos em `onechurch`, `dizimos_project` e `carteirinha_export_v2` são referências preservadas no Git. O servidor SQLite da primeira versão não é o backend da nova aplicação e não deve ser publicado na Vercel.
+Os projetos em `onechurch`, `dizimos_project`, `carteirinha_export` e `carteirinha_export_v2` são referências preservadas no Git. O servidor SQLite da primeira versão não é o backend da nova aplicação e não deve ser publicado na Vercel.
 
 ## Começar
 
@@ -33,7 +33,7 @@ Sem as variáveis, a tela inicial oferece uma demonstração **somente leitura**
 - PNG do comprovante: download e compartilhamento de arquivo em navegadores compatíveis; seletor nativo no Android/iOS. Nenhuma mensagem é enviada automaticamente.
 - Gerenciamento de usuários por Edge Function, com verificação do administrador no servidor. A chave administrativa fica apenas no ambiente da função.
 
-**Carteirinha:** prévia de frente e verso integrada ao cadastro, com a arte institucional e as posições do modelo `carteirinha_export_v2`, foto do membro e assinaturas do membro/pastor. O atalho na grade e no cadastro já seleciona o membro. **Imprimir** abre a impressão; **Salvar PDF** gera uma folha A4 com as duas faces no tamanho físico de 85,6 × 53,9 mm. Campos/imagens ausentes são indicados na tela; não são substituídos pelos dados de exemplo. Membros inativos não podem emitir. QR e símbolos institucionais são os arquivos fornecidos no modelo, sem serviço de verificação de identidade por QR.
+**Carteirinha:** prévia de frente e verso integrada ao cadastro, com a arte institucional e as posições do modelo correto `carteirinha_export/index.html`, incluindo os fundos PNG originais, foto circular e cores/tipografia declaradas no HTML, foto do membro e assinaturas do membro/pastor. O atalho na grade e no cadastro já seleciona o membro. **Imprimir** abre a impressão; **Salvar PDF** gera uma folha A4 com as duas faces no tamanho físico de 85,6 × 53,9 mm. Campos/imagens ausentes são indicados na tela; não são substituídos pelos dados de exemplo. Membros inativos não podem emitir. QR e símbolos institucionais são os arquivos fornecidos no modelo, sem serviço de verificação de identidade por QR.
 
 ## Aplicativos para celular
 

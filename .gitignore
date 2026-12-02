@@ -27,3 +27,7 @@ Thumbs.db
 
 tmp/
 output/
+
+/carteirinha_export/*.xlsx
+/carteirinha_export/images/foto/
+/carteirinha_export/images/assinatura_pastor.png

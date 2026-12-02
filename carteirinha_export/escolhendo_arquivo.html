@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gerar carteirinhas - CSV → HTML</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; padding:16px; }
+    #controls { margin-bottom:12px; }
+    #log { margin-top:8px; color:#b00; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <label>Selecione o CSV ou XLSX: <input id="csvFile" type="file" accept=".csv,.xlsx" /></label>
+    <button id="renderBtn">Gerar</button>
+    <span style="margin-left:12px; color:#666;">CSV/XLSX com cabeçalho igual aos placeholders (ex: NOME,FUNCAO,RG,CPF,...).</span>
+  </div>
+
+  <div id="output"></div>
+  <div id="log"></div>
+
+  <template id="template">
+    <section style="display:flex;">
+      <div class='slide' id='slide-1' style="width:324px;height:204px;background-image:url('images/fundo_frente.png');background-size:cover;background-position:60%;background-repeat:no-repeat;">
+          <div style="position:absolute;left:0px;top:139px;width:324px;height:17px;font-family:'Oswald', sans-serif;font-size:10px;white-space:normal;line-height:1.2;overflow:visible;text-align:center;color:#FF5423;font-weight:bold;">{{NOME}}</div>
+          <div style="position:absolute;left:90px;top:153px;width:144px;height:16px;font-family:'Poppins', Arial, sans-serif;font-size:8.3px;white-space:normal;line-height:1.2;overflow:visible;text-align:center;color:#FF7814;font-weight:bold;">{{FUNCAO}}</div>
+          <img src='{{FOTO}}' alt='Foto' style="position:absolute;left:10px;top:22px;width:100px;height:100px; object-fit:cover;border-radius:50%;" />
+          <div style="position:absolute;left:133px;top:61px;width:24px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">RG</div>
+          <div style="position:absolute;left:240px;top:61px;width:24px;height:10px;font-family:'Poppins Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">CPF </div>
+          <div style="position:absolute;left:133px;top:70px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{RG}}</div>
+          <div style="position:absolute;left:240px;top:70px;width:76px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{CPF}}</div>
+          <div style="position:absolute;left:133px;top:84px;width:89px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">DATA DE NASCIMENTO</div>
+          <div style="position:absolute;left:133px;top:110px;width:57px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">ESTADO CÍVIL</div>
+          <div style="position:absolute;left:133px;top:95px;width:74px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{DATA_NACIMENTO}}</div>
+          <div style="position:absolute;left:240px;top:84px;width:75px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">DATA DO BATISMO</div>
+          <div style="position:absolute;left:133px;top:118px;width:53px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{ESTADO_CIVIL}}</div>
+          <div style="position:absolute;left:240px;top:95px;width:74px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{DATA_BATISMO}}</div>
+          <img src='images/slide1_img1.png' alt='' style="left:117px;top:4px;width:198px;height:49px;position:absolute;" />
+          <img src='images/slide1_img2.png' alt='' style="left:284px;top:167px;width:30px;height:30px;position:absolute;" />
+          <img src='images/slide1_img3.png' alt='' style="left:197px;top:166px;width:60px;height:34px;position:absolute;" />
+          <img src='images/slide1_img4.png' alt='' style="left:240px;top:164px;width:38px;height:34px;position:absolute;" />
+      </div>
+      <div class='slide' id='slide-2' style="width:324px;height:204px;background-image:url('images/fundo.png');background-size:cover;background-position:60%;background-repeat:no-repeat;">
+          <div style="position:absolute;left:81px;top:95px;width:162px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;text-align:center;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">_________________________________________</div>
+          <div style="position:absolute;left:81px;top:103px;width:162px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;text-align:center;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">Assinatura do Portador</div>
+          
+          <div style="position:absolute;left:81px;top:134px;width:162px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;text-align:center;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">_________________________________________</div>
+          <img src='images/assinatura_pastor.png' alt='Assinatura do Pastor' style="position:absolute;left:81px;top:115px;width:162px;height:45px;object-fit:contain;z-index:1;" />
+          <div style="position:absolute;left:81px;top:142px;width:162px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;text-align:center;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">Assinatura do Pastor Presidente</div>
+
+          <div style="position:absolute;left:23px;top:10px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">NACIONALIDADE</div>
+          <div style="position:absolute;left:23px;top:19px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{NACIONALIDADE}}</div>
+          <div style="position:absolute;left:188px;top:10px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">NATURALIDADE</div>
+          <div style="position:absolute;left:188px;top:19px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{NATURALIDADE}}</div>
+          <div style="position:absolute;left:23px;top:40px;width:66px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#747474;font-weight:bold;">FILIAÇÃO</div>
+          <div style="position:absolute;left:23px;top:49px;width:118px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{FILIACAO_1}}</div>
+          <div style="position:absolute;left:23px;top:58px;width:118px;height:10px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:7px;white-space:normal;line-height:1.2;overflow:visible;color:#000000;font-weight:bold;">{{FILIACAO_2}}</div>
+          <div style="position:absolute;left:50%;top:188px;width:218px;height:14px;font-family:'Poppins Semi-Bold', Arial, sans-serif;font-size:5px;white-space:normal;line-height:1.2;overflow:visible;text-align:center;transform:translateX(-50%);font-weight:bold;">Esta carteira tem validade enquanto o membro obedecer aos princípios </br>estabelecidos na palavra de Deus e estiver em comunhão com a igreja.</div>
+
+          <img src='images/slide2_img1.png' alt='' style="left:283px;top:144px;width:39px;height:57px;position:absolute;" />
+      </div>
+    </section>
+  </template>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    const csvInput = document.getElementById('csvFile');
+    const renderBtn = document.getElementById('renderBtn');
+    const output = document.getElementById('output');
+    const log = document.getElementById('log');
+    const tpl = document.getElementById('template').innerHTML;
+
+    function writeLog(msg, isError = true){
+      log.textContent = msg;
+      if(isError) console.error(msg); else console.log(msg);
+    }
+
+    function normalizeHeaders(row){
+      const out = {};
+      Object.keys(row).forEach(k=>{
+        const clean = k.replace(/^\uFEFF/, '').trim().toUpperCase();
+        out[clean] = (row[k] === null || row[k] === undefined) ? '' : String(row[k]).trim();
+      });
+      return out;
+    }
+
+    function escapeHtml(str){
+      return str
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    function formatExcelDate(value) {
+      if (!value) return '';
+      if (typeof value === 'number') {
+        const d = XLSX.SSF.parse_date_code(value);
+        if (!d) return value;
+        const day = String(d.d).padStart(2,'0');
+        const month = String(d.m).padStart(2,'0');
+        const year = d.y;
+        return `${day}/${month}/${year}`;
+      }
+      if (typeof value === 'string') {
+        const parts = value.split(/[\/\-]/);
+        if (parts.length === 3) {
+          if (parts[0].length === 4) {
+            return `${parts[2].padStart(2,'0')}/${parts[1].padStart(2,'0')}/${parts[0]}`;
+          }
+          return value;
+        }
+        return value;
+      }
+      return value;
+    }
+
+    function renderRows(rows){
+      output.innerHTML = '';
+      if(!rows || rows.length === 0) { writeLog('CSV/XLSX vazio ou sem linhas'); return; }
+
+      rows.forEach((rawRow, idx) => {
+        const row = normalizeHeaders(rawRow);
+        let html = tpl;
+
+        // === FOTO deve ser processado primeiro ===
+        if ('FOTO' in row && row.FOTO.trim() !== "") {
+          const fotoFile = String(row.FOTO).trim();
+          const fotoPath = `images/foto/${encodeURIComponent(fotoFile)}`;
+          html = html.replace(/{{FOTO}}/g, fotoPath);
+          console.log(`Linha ${idx+1}: FOTO -> ${fotoPath}`);
+        } else {
+          const fallback = 'images/foto.png'; // imagem padrão
+          html = html.replace(/{{FOTO}}/g, fallback);
+          console.warn(`Linha ${idx+1}: FOTO não encontrada, usando padrão`);
+        }
+
+        // === Demais placeholders ===
+        Object.keys(row).forEach(k => {
+          const placeholder = `{{${k}}}`;
+          let value = escapeHtml(row[k] || '');
+
+          if (k === 'DATA_NACIMENTO' || k === 'DATA_BATISMO') {
+            value = formatExcelDate(row[k]);
+          }
+
+          if (k === 'NOME' || k === 'FUNCAO') {
+            value = value.toUpperCase();
+          }
+
+          html = html.split(placeholder).join(value);
+        });
+
+        // Remove placeholders não usados
+        html = html.replace(/{{\s*[A-Z0-9_]+\s*}}/g, '');
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html;
+        output.appendChild(wrapper);
+      });
+
+      writeLog(`Renderizado ${rows.length} registro(s)`, false);
+    }
+
+    renderBtn.addEventListener('click', () => {
+      const f = csvInput.files[0];
+      if(!f){ writeLog('Selecione um arquivo XLSX antes de gerar.'); return; }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+        renderRows(rows);
+      };
+      reader.readAsArrayBuffer(f);
+    });
+
+    console.log('Pronto: escolha o CSV/XLSX e clique em "Gerar".');
+  </script>
+</body>
+</html>

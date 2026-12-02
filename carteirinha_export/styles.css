@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  padding: 20px;
+  background: #f0f0f0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+body > section {
+  display: flex;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+
+.slide {
+  position: relative;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+  background: #fff;
+  overflow: hidden;
+}
+
+h1 {
+  text-align: center;
+  margin: 10px 0 20px;
+  width: 100%;
+}

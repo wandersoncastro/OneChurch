@@ -50,3 +50,9 @@ A tela de login publicada foi aberta e conferida no navegador. Logs Vercel dos �
 PDF A4 com duas faces de 85,6 × 53,9 mm e preferência de escala sem ajuste. Testes verificam o tamanho da página, as duas imagens embutidas, a escala física e a recusa de URLs externas/HTML nas imagens de impressão. A geração ocorre no cliente, a partir das imagens que o usuário autenticado pode acessar no Storage privado; o PDF não contém URLs assinadas. Membros inativos não podem emitir; foto/assinaturas ausentes geram aviso e espaços em branco.
 
 Conferência local: prévia em dados fictícios, troca de membro, preparação da impressão e download do PDF no navegador. O arquivo foi reaberto com pdfinfo e renderizado com Poppler; as duas faces ficaram visíveis, sem cortes, em uma página A4. Viewport 390 × 844: largura do documento de 390 px e cartões de 290 px, empilhados. As exportações web e Hermes Android/iOS passaram; não houve impressão física nem teste em aparelho nativo.
+
+## Referência visual correta da carteirinha
+
+O modelo vigente é `carteirinha_export/index.html`. Usa `fundo_frente.png` e `fundo.png` originais, foto circular de 100 × 100 px em (10,22), cabeçalho em (117,1), nome laranja em y=138 e função em y=150. As posições, cores e famílias tipográficas da frente e do verso seguem esse HTML. As famílias não vêm acompanhadas de arquivos de fonte no modelo; no navegador são usadas as mesmas cadeias de fallback declaradas nele. As assinaturas continuam vindo do cadastro, sem incorporar a assinatura de exemplo do gerador antigo.
+
+Conferência do modelo correto: o HTML foi renderizado localmente com dados fictícios e comparado à prévia do sistema. O PDF baixado foi reaberto com pdfinfo e renderizado com Poppler: fundos originais, foto circular, nome/função em laranja e linhas do verso ficaram presentes e sem cortes, em A4.
