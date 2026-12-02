@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+pydantic
+passlib[bcrypt]
+python-multipart
+psycopg2-binary
+jinja2
+reportlab
+python-dotenv
+python-jose
+python-magic
+python-multipart
