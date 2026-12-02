@@ -72,7 +72,7 @@ function CardPreview({member,settings,onRetry}:{member:Member;settings:Settings;
   const allLoaded=Boolean(images)&&required.every(key=>loaded.has(key));
   useEffect(()=>{if(!allLoaded||error)return;let live=true;prepareCard(front,back,member.name).then(value=>{if(live)setDocument(value);}).catch(e=>{if(live)setError(e.message||'Não foi possível preparar o PDF.');});return()=>{live=false;};},[allLoaded,error,member.name]);
   async function action(kind:'print'|'pdf'){if(!document)return;setBusy(true);try{if(kind==='print')await printCard(document);else await saveCardPdf(document);}catch(e){setError(e instanceof Error?e.message:'Não foi possível exportar a carteirinha.');}finally{setBusy(false);}}
-  const scale=Math.min(1,Math.max(.5,(width-100)/CARD_WIDTH));
+  const scale=Math.min(1,Math.max(.1,(width-64)/CARD_WIDTH));
   const missing=[!member.photo_path?'foto':null,!member.signature_path?'assinatura do membro':null,!settings.pastor_signature_path?'assinatura do pastor':null].filter(Boolean);
   return <>
     <View style={[ui.row,{marginBottom:18}]}><Button title="Imprimir" onPress={()=>action('print')} disabled={!document||busy}/><Button title="Salvar PDF" secondary onPress={()=>action('pdf')} disabled={!document||busy}/>{!document&&!error?<View style={ui.row}><ActivityIndicator color={colors.orange}/><Text style={ui.muted}>Preparando carteirinha…</Text></View>:null}</View>
