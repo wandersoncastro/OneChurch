@@ -1,10 +1,11 @@
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import type { Congregation, Member, Settings } from '../types';
 import { mediaUrl } from '../lib/supabase';
 import { prepareCard, printCard, saveCardPdf } from '../lib/card-export';
+import { buildCardsPdf } from '../lib/card-pdf.mjs';
 import type { CardExport } from '../lib/card-export-types';
-import { Button, Choice, colors, Panel, ui } from './ui';
+import { Button, Field, colors, Panel, ui } from './ui';
 
 const CARD_WIDTH=324,CARD_HEIGHT=204;
 const font=Platform.OS==='ios'||Platform.OS==='web'?'Arial':'sans-serif';
@@ -63,7 +64,7 @@ const CardFace=forwardRef<React.ComponentRef<typeof View>,FaceProps>(function Ca
   </View>;
 });
 
-function CardPreview({member,settings,onRetry}:{member:Member;settings:Settings;onRetry:()=>void}){
+function CardPreview({member,settings,onRetry,onPrepared,documentKey}:{member:Member;settings:Settings;onRetry:()=>void;onPrepared:(key:string,card:CardExport)=>void;documentKey:string}){
   const {width}=useWindowDimensions(),front=useRef<React.ComponentRef<typeof View>>(null),back=useRef<React.ComponentRef<typeof View>>(null);
   const [images,setImages]=useState<Images|null>(null),[loaded,setLoaded]=useState<Set<string>>(new Set()),[error,setError]=useState(''),[document,setDocument]=useState<CardExport|null>(null),[busy,setBusy]=useState(false);
   useEffect(()=>{let live=true;Promise.all([mediaUrl(member.photo_path),mediaUrl(member.signature_path),mediaUrl(settings.pastor_signature_path)]).then(([photo,memberSignature,pastorSignature])=>{if(live)setImages({photo:photo||'',memberSignature:memberSignature||'',pastorSignature:pastorSignature||''});}).catch(e=>{if(live)setError(e.message||'Não foi possível carregar a foto e assinaturas.');});return()=>{live=false;};},[member.photo_path,member.signature_path,settings.pastor_signature_path]);
@@ -71,6 +72,7 @@ function CardPreview({member,settings,onRetry}:{member:Member;settings:Settings;
   const required=['header','qr','emblem1','emblem2','backLogo','backgroundFront','backgroundBack','photo',...(member.signature_path?['memberSignature']:[]),...(settings.pastor_signature_path?['pastorSignature']:[])];
   const allLoaded=Boolean(images)&&required.every(key=>loaded.has(key));
   useEffect(()=>{if(!allLoaded||error)return;let live=true;prepareCard(front,back,member.name).then(value=>{if(live)setDocument(value);}).catch(e=>{if(live)setError(e.message||'Não foi possível preparar o PDF.');});return()=>{live=false;};},[allLoaded,error,member.name]);
+  useEffect(()=>{if(document)onPrepared(documentKey,document);},[document,onPrepared,documentKey]);
   async function action(kind:'print'|'pdf'){if(!document)return;setBusy(true);try{if(kind==='print')await printCard(document);else await saveCardPdf(document);}catch(e){setError(e instanceof Error?e.message:'Não foi possível exportar a carteirinha.');}finally{setBusy(false);}}
   const scale=Math.min(1,Math.max(.1,(width-64)/CARD_WIDTH));
   const missing=[!member.photo_path?'foto':null,!member.signature_path?'assinatura do membro':null,!settings.pastor_signature_path?'assinatura do pastor':null].filter(Boolean);
@@ -83,8 +85,29 @@ function CardPreview({member,settings,onRetry}:{member:Member;settings:Settings;
 }
 
 export function MemberCards({members,congregations,settings,selected,onSelect,onManage}:{members:Member[];congregations:Congregation[];settings:Settings;selected:Member|null;onSelect:(member:Member)=>void;onManage:()=>void}){
-  const active=members.filter(m=>m.active),selectedRecord=members.find(m=>m.id===selected?.id),member=selectedRecord?selectedRecord.active?selectedRecord:undefined:active[0];
-  const [revision,setRevision]=useState(0);
-  if(!member)return <Panel title="Carteirinhas de membro"><Text style={ui.empty}>{selectedRecord&&!selectedRecord.active?'Este membro está inativo. Reative o cadastro antes de emitir a carteirinha.':'Cadastre um membro ativo para gerar sua carteirinha.'}</Text><Button title="Abrir cadastro de membros" secondary onPress={onManage}/></Panel>;
-  return <><View style={{maxWidth:440}}><Choice label="Selecione o membro" value={member.id} onChange={id=>{const next=active.find(m=>m.id===id);if(next)onSelect(next);}} items={active.map(m=>({id:m.id,name:m.name+' · '+(congregations.find(c=>c.id===m.congregation_id)?.name||'')}))}/></View><CardPreview key={JSON.stringify([member,settings,revision])} member={member} settings={settings} onRetry={()=>setRevision(value=>value+1)}/></>;
+  const active=members.filter(m=>m.active);
+  const [ids,setIds]=useState<string[]>(()=>[selected?.id||active[0]?.id||''].filter(Boolean));
+  const [revision,setRevision]=useState(0),[documents,setDocuments]=useState<Record<string,CardExport>>({}),[sheet,setSheet]=useState<CardExport|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[search,setSearch]=useState('');
+  useEffect(()=>{if(selected?.id)setIds([selected.id]);},[selected?.id]);
+  const remember=useCallback((key:string,card:CardExport)=>setDocuments(previous=>({...previous,[key]:card})),[]);
+  const chosen=ids.map(id=>active.find(m=>m.id===id)).filter((m):m is Member=>Boolean(m));
+  const keyFor=(m:Member)=>JSON.stringify([m,settings,revision]);
+  const keys=chosen.map(keyFor),key=JSON.stringify(keys);
+  const ready=keys.length>0&&keys.every(k=>documents[k]);
+  useEffect(()=>{setSheet(null);if(!ready)return;let live=true;const cards=keys.map(k=>documents[k]!);buildCardsPdf(cards).then(pdf=>{if(live)setSheet({front:cards[0]!.front,back:cards[0]!.back,cards,pdf,filename:'carteirinhas-a4.pdf'});}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[key,ready,documents]);
+  async function exportSheet(print:boolean){if(!sheet)return;setBusy(true);setError('');try{if(print)await printCard(sheet);else await saveCardPdf(sheet);}catch(e){setError(e instanceof Error?e.message:'Não foi possível gerar a folha A4.');}finally{setBusy(false);}}
+  function toggle(member:Member){setError('');if(ids.includes(member.id)){setIds(ids.filter(id=>id!==member.id));return;}if(chosen.length>=5){setError('Você pode selecionar até 5 membros por folha A4.');return;}setIds([...chosen.map(m=>m.id),member.id]);}
+  if(!active.length)return <Panel title="Carteirinhas de membro"><Text style={ui.empty}>Cadastre um membro ativo para gerar sua carteirinha.</Text><Button title="Abrir cadastro de membros" secondary onPress={onManage}/></Panel>;
+  return <>
+    <Panel title="Selecionar membros para impressão">
+      <Text style={ui.muted}>Marque até 5 membros. Cada carteirinha ocupa uma linha da folha A4, com frente e verso unidos para dobrar.</Text>
+      <Field label="Buscar membro para impressão" value={search} onChangeText={setSearch} placeholder="Digite o nome do membro…"/>
+      {active.filter(m=>m.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(m=><Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(m.id)}} onPress={()=>toggle(m)} style={[ui.row,{padding:12,borderWidth:1,borderColor:ids.includes(m.id)?colors.orange:colors.border,borderRadius:8}]}><Text style={{fontSize:22,color:colors.orange}}>{ids.includes(m.id)?'☑':'☐'}</Text><View style={{flex:1}}><Text style={ui.text}>{m.name}</Text><Text style={ui.muted}>{congregations.find(c=>c.id===m.congregation_id)?.name}</Text></View></Pressable>)}
+      <Text style={ui.text}>{chosen.length} de 5 membros selecionados</Text>
+      <View style={ui.row}><Button title="Imprimir folha A4" disabled={!sheet||busy} onPress={()=>exportSheet(true)}/><Button title="Salvar folha A4 em PDF" secondary disabled={!sheet||busy} onPress={()=>exportSheet(false)}/><Button title="Limpar seleção" secondary onPress={()=>setIds([])}/></View>
+      {chosen.length&&!sheet&&!error?<Text style={ui.muted}>Preparando folha A4…</Text>:null}
+      {error?<Text accessibilityRole="alert" style={ui.error}>{error}</Text>:null}
+    </Panel>
+    {chosen.map(m=><View key={keyFor(m)}><Text style={[ui.h2,{marginBottom:12}]}>{m.name}</Text><CardPreview member={m} settings={settings} documentKey={keyFor(m)} onPrepared={remember} onRetry={()=>setRevision(value=>value+1)}/></View>)}
+  </>;
 }

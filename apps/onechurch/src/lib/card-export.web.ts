@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image';
-import { buildCardPdf, cardPrintHtml } from './card-pdf.mjs';
+import { buildCardPdf, cardsPrintHtml } from './card-pdf.mjs';
 import { cardFilename, type CardExport, type CardRef } from './card-export-types';
 
 export async function prepareCard(front:CardRef,back:CardRef,name:string):Promise<CardExport>{
@@ -15,7 +15,7 @@ export async function saveCardPdf(card:CardExport){
 export async function printCard(card:CardExport){
   const frame=document.createElement('iframe');frame.title='Impressão da carteirinha';frame.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.append(frame);
   try{
-    await new Promise<void>((resolve,reject)=>{frame.onload=()=>resolve();frame.onerror=()=>reject(new Error('Não foi possível abrir a impressão. Use Salvar PDF.'));frame.srcdoc=cardPrintHtml(card.front,card.back);});
+    await new Promise<void>((resolve,reject)=>{frame.onload=()=>resolve();frame.onerror=()=>reject(new Error('Não foi possível abrir a impressão. Use Salvar PDF.'));frame.srcdoc=cardsPrintHtml(card.cards||[{front:card.front,back:card.back}]);});
     const doc=frame.contentDocument;if(!doc||!frame.contentWindow)throw new Error('Use Salvar PDF para imprimir pelo leitor de PDF.');
     await Promise.all([...doc.images].map(img=>img.decode()));
     frame.contentWindow.focus();frame.contentWindow.print();
