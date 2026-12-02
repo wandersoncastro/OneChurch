@@ -5,7 +5,7 @@ const config: ExpoConfig = {
   icon: './assets/logo.png',
   ios: { supportsTablet: true, bundleIdentifier: 'br.org.onechurch.app' },
   android: { package: 'br.org.onechurch.app' },
-  web: { bundler: 'metro', output: 'single', name: 'OneChurch', favicon: './assets/logo.png' },
+  web: { bundler: 'metro', output: 'single', name: 'OneChurch', favicon: './assets/onechurch-brand.png' },
   plugins: [['expo-image-picker', { photosPermission: 'Selecione fotos e assinaturas para os cadastros da igreja.', cameraPermission: false, microphonePermission: false }], 'expo-sharing'],
   ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID ? { extra: { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } } } : {}),
 };

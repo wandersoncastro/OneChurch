@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
-export const colors={orange:'#e96722',navy:'#222a3c',text:'#253045',muted:'#738094',border:'#e8ebf1',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
+export const colors={orange:'#c4470a',navy:'#202c3b',text:'#253045',muted:'#738094',border:'#e8ebf1',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
 export const ui=StyleSheet.create({
   row:{flexDirection:'row',alignItems:'center',gap:12,flexWrap:'wrap'},
   card:{backgroundColor:'#fff',borderWidth:1,borderColor:colors.border,borderRadius:13,padding:24,gap:14,marginBottom:18},
@@ -18,7 +18,7 @@ export const ui=StyleSheet.create({
   secondary:{backgroundColor:'#fff',borderColor:colors.border,borderWidth:1},
   danger:{backgroundColor:'#fff0ed'},
   badge:{alignSelf:'flex-start',paddingHorizontal:9,paddingVertical:5,borderRadius:6,backgroundColor:'#fff1e5'},
-  badgeText:{fontSize:12,color:'#bb6424',fontWeight:'700'},
+  badgeText:{fontSize:12,color:'#a83b08',fontWeight:'700'},
   error:{fontSize:14,color:colors.red,lineHeight:22},
   empty:{paddingVertical:30,textAlign:'center',fontSize:15,color:colors.muted,lineHeight:24},
 });
