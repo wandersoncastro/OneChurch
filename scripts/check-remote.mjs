@@ -1,0 +1,39 @@
+// Read-only public-client checks: never loads admin credentials or creates users.
+import assert from 'node:assert/strict';
+process.loadEnvFile('apps/onechurch/.env.local');
+const url=process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+assert(url?.startsWith('https://')&&key?.startsWith('sb_publishable_'),'Configure a URL e a chave publicável.');
+const headers={apikey:key,'Content-Type':'application/json'};
+const settings=await fetch(url+'/auth/v1/settings',{headers});
+assert.equal(settings.status,200,'Supabase Auth deve responder à chave pública.');
+assert.equal((await settings.json()).disable_signup,true,'Cadastro público precisa estar desabilitado.');
+console.log('PASS · Supabase Auth ativo; cadastro público desabilitado');
+for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit']){
+  const response=await fetch(url+'/rest/v1/'+table+'?select=*',{headers});
+  assert([401,403].includes(response.status),`${table}: acesso anônimo inesperado (${response.status}).`);
+  console.log('PASS · '+table+' bloqueia leitura anônima');
+}
+const report=await fetch(url+'/rest/v1/rpc/financial_report',{method:'POST',headers,body:JSON.stringify({p_from:'2026-01-01',p_to:'2026-12-31'})});
+assert([401,403].includes(report.status),'Relatórios devem exigir sessão.');
+console.log('PASS · relatórios exigem sessão');
+for(const authorization of [null,'Bearer invalid-test-token']){
+  const response=await fetch(url+'/functions/v1/manage-user',{method:'POST',headers:{...headers,...(authorization?{Authorization:authorization}:{})},body:'{}'});
+  assert.equal(response.status,401,'Administração deve rejeitar sessão ausente/inválida.');
+}
+console.log('PASS · função administrativa recusa acesso sem autenticação válida');
+const production=process.env.ONECHURCH_PRODUCTION_URL||'https://onechurch-ten.vercel.app';
+const response=await fetch(production);
+assert.equal(response.status,200,'Aplicação de produção deve responder HTTP 200.');
+assert.equal(new URL(response.url).origin,new URL(production).origin,'O endereço redireciona para uma proteção externa, não para o aplicativo.');
+const html=await response.text();
+const script=html.match(/<script[^>]+src="([^"]+\.js[^"]*)"/);
+assert(script,'Bundle web não encontrado.');
+const bundle=await fetch(new URL(script[1],production));assert.equal(bundle.status,200);
+const source=await bundle.text();assert(source.includes(new URL(url).hostname),'O build não contém o projeto Supabase esperado.');
+assert(!/sb_secret_[A-Za-z0-9_-]{20,}/.test(source),'Uma chave administrativa não deve estar no frontend.');
+for(const token of source.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)||[]){
+  let payload;try{payload=JSON.parse(Buffer.from(token.split('.')[1],'base64url'));}catch{continue;}
+  assert.notEqual(payload.role,'service_role','Um JWT administrativo não deve estar no frontend.');
+}
+console.log('PASS · aplicação e bundle web disponíveis com o projeto Supabase correto');

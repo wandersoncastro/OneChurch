@@ -8,8 +8,8 @@ max_rows = 1000
 major_version = 17
 [auth]
 enabled = true
-site_url = "http://localhost:8081"
-additional_redirect_urls = ["onechurch://", "http://localhost:8081"]
+site_url = "https://onechurch-ten.vercel.app"
+additional_redirect_urls = ["onechurch://", "http://localhost:8081", "https://onechurch-ten.vercel.app"]
 enable_signup = false
 minimum_password_length = 10
 [storage]

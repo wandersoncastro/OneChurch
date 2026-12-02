@@ -49,7 +49,7 @@ Perfis EAS estão em `apps/onechurch/eas.json`: APK de teste Android, simulador 
 
 Veja [DEPLOY.md](docs/DEPLOY.md) para criar Supabase, aplicar migrations, publicar a função administrativa e configurar Vercel. O `vercel.json` da raiz exporta `apps/onechurch/dist`.
 
-Os projetos remotos ainda não foram criados/vinculados nesta entrega. Não há URL de produção, repositório remoto configurado nem binário mobile distribuído.
+Ambiente web publicado: **https://onechurch-ten.vercel.app**. Supabase, Vercel e o repositório https://github.com/wandersoncastro/OneChurch estão vinculados. Veja [DEPLOYMENT-STATUS.md](docs/DEPLOYMENT-STATUS.md) para o estado verificado. O primeiro usuário administrador do aplicativo ainda precisa ser criado; não há binário mobile distribuído.
 
 ## Validar
 
@@ -79,7 +79,7 @@ node scripts/export-legacy.mjs
 
 O resultado fica em `migration-data`, também ignorado. A importação exige mapear IDs antigos para UUIDs, cadastrar contas Supabase Auth, carregar fotos/assinaturas e conciliar os totais. Não copie hashes scrypt do servidor antigo para o Supabase Auth.
 
-O repositório local usa a branch `codex/expo-supabase`; há um commit de preservação e um commit da migração. Bancos, `.env`, arquivos de exportação, dependências e binários ficam fora do Git. O envio remoto depende da URL a ser informada pelo proprietário.
+O repositório local usa a branch `codex/expo-supabase`; o código foi enviado para ela e para `main` em `wandersoncastro/OneChurch`. Bancos, arquivos de ambiente, credenciais de ferramentas, exportações, dependências e binários ficam fora do Git. A Vercel publica a branch `main`.
 
 ## Estrutura
 

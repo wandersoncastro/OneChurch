@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
 test('Supabase migrations: real PostgreSQL policies and financial RPCs',async t=>{
@@ -17,7 +17,12 @@ test('Supabase migrations: real PostgreSQL policies and financial RPCs',async t=
       create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
       create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
       alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert,update,delete on storage.objects to authenticated;`);
-    await t.test('migrations execute against PostgreSQL',async()=>{for(const name of ['202612020001_initial.sql','202612020002_storage.sql','202612020003_validation.sql'])await db.exec(await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8'));});
+    await t.test('migrations execute against PostgreSQL',async()=>{const files=(await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')).sort();for(const name of files)await db.exec(await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8'));});
+    await t.test('public API never exposes elevated implementations',async()=>{
+      const exposed=await db.query("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef and has_function_privilege('authenticated',p.oid,'execute')");
+      assert.equal(exposed.rows.length,0);
+      assert.equal((await db.query("select has_schema_privilege('anon','private','usage') allowed")).rows[0].allowed,false);
+    });
     for(const [role,id] of Object.entries(ids).filter(([name])=>['admin','treasurer','secretary','viewer','other'].includes(name)))await db.query('insert into auth.users(id,email) values($1,$2)',[id,role+'@example.test']);
     await t.test('bootstrap is authenticated and one-time only',async()=>{
       await identity(ids.admin);await rpc("select public.bootstrap_church('Sede de teste','Admin')");
