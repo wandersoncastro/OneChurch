@@ -1,5 +1,7 @@
 # Conectar Supabase e Vercel
 
+O ambiente deste repositório já está conectado: [aplicação pública](https://onechurch-ten.vercel.app), projeto Supabase `sxfecgcyqganktyzgkxg`, time Vercel `one-church1` e projeto `onechurch`. As instruções abaixo também servem para manutenção e novas instalações. Consulte `DEPLOYMENT-STATUS.md` antes de repetir a configuração inicial.
+
 ## 1. Criar Supabase
 
 Crie um projeto na sua conta e escolha a região adequada para os usuários. Guarde a senha do banco fora do repositório. A aplicação usa a URL e a chave publicável, conforme o [guia oficial React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native).
@@ -7,13 +9,16 @@ Crie um projeto na sua conta e escolha a região adequada para os usuários. Gua
 Instale/use a CLI oficial:
 
 ```powershell
-npx supabase login
-npx supabase link --project-ref SEU_PROJECT_REF
-npx supabase db push
-npx supabase functions deploy manage-user
+npx --yes supabase@3.5.0 login --output-format text --agent no
+npx --yes supabase@3.5.0 link --project-ref SEU_PROJECT_REF
+npx --yes supabase@3.5.0 db push --remote=SEU_PROJECT_REF --dry-run
+npx --yes supabase@3.5.0 db push --remote=SEU_PROJECT_REF --yes
+npx --yes supabase@3.5.0 functions deploy manage-user --remote=SEU_PROJECT_REF --use-api --yes
 ```
 
 Execute da raiz do repositório. As migrations criam tabelas, funções, políticas e o bucket privado `church-media`. A chave administrativa usada por `manage-user` é a variável de servidor `SUPABASE_SERVICE_ROLE_KEY`, disponível no ambiente padrão das Edge Functions; nunca a configure no Expo/Vercel web.
+
+A CLI v3 usa o banco **local** por padrão. O parâmetro explícito `--remote=...` seleciona o projeto hospedado; revise o alvo e a simulação antes da confirmação de escrita. As implementações privilegiadas dos RPCs ficam no schema não exposto `private`; os pontos de entrada públicos são wrappers sem elevação de privilégios.
 
 `verify_jwt=false` da função permite os formatos atuais de chave. **Não significa acesso livre:** o handler valida o bearer token com `auth.getUser()` e consulta o perfil administrativo ativo antes de qualquer operação.
 
