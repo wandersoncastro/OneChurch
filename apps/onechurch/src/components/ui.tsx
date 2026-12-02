@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
 export const colors={orange:'#c4470a',navy:'#202c3b',text:'#253045',muted:'#738094',border:'#e8ebf1',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
@@ -25,7 +25,10 @@ export const ui=StyleSheet.create({
 export function Button({title,onPress,secondary=false,danger=false,disabled=false}:{title:string;onPress:()=>void;secondary?:boolean;danger?:boolean;disabled?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[ui.button,secondary&&ui.secondary,danger&&ui.danger,{opacity:disabled?0.5:pressed?0.75:1}]}><Text style={[ui.buttonText,secondary&&{color:colors.text},danger&&{color:colors.red}]}>{title}</Text></Pressable>;
 }
-export function Field({label,...props}:TextInputProps&{label:string}){return <View style={ui.fieldWrap}><Text style={ui.label}>{label}</Text><TextInput accessibilityLabel={label} placeholderTextColor="#9aa3b2" style={ui.field} {...props}/></View>;}
+export function Field({label,...props}:TextInputProps&{label:string}){
+  const date=Platform.OS==='web'&&label.includes('AAAA-MM-DD');
+  return <View style={ui.fieldWrap}><Text style={ui.label}>{date?label.replace(' (AAAA-MM-DD)',''):label}</Text>{date?React.createElement('input',{type:'date','aria-label':label.replace(' (AAAA-MM-DD)',''),value:props.value||'',disabled:props.editable===false,onChange:(event:React.ChangeEvent<HTMLInputElement>)=>props.onChangeText?.(event.target.value),style:{boxSizing:'border-box',width:'100%',minWidth:0,minHeight:46,border:'1px solid #dfe4ec',borderRadius:9,padding:'10px 12px',fontSize:16,color:colors.text,backgroundColor:'#fff',fontFamily:'inherit'}}):<TextInput accessibilityLabel={label} placeholderTextColor="#9aa3b2" style={ui.field} {...props}/>}</View>;
+}
 export function Choice({label,value,onChange,items,disabled=false}:{label:string;value:string;onChange:(value:string)=>void;items:{id:string;name:string}[];disabled?:boolean}){
   return <View style={ui.fieldWrap}><Text style={ui.label}>{label}</Text><View style={[ui.field,{paddingVertical:0,paddingHorizontal:0}]}><Picker accessibilityLabel={label} enabled={!disabled} selectedValue={value} onValueChange={value=>onChange(String(value))} style={{color:colors.text,height:44,borderWidth:0,backgroundColor:'transparent'}}>{items.map(item=><Picker.Item key={item.id} label={item.name} value={item.id}/>)}</Picker></View></View>;
 }
