@@ -2,11 +2,11 @@ import React from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
-export const colors={orange:'#e96722',navy:'#222a3c',text:'#273449',muted:'#748095',border:'#e5e9ef',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
+export const colors={orange:'#e96722',navy:'#222a3c',text:'#253045',muted:'#738094',border:'#e8ebf1',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
 export const ui=StyleSheet.create({
   row:{flexDirection:'row',alignItems:'center',gap:12,flexWrap:'wrap'},
-  card:{backgroundColor:'#fff',borderWidth:1,borderColor:colors.border,borderRadius:14,padding:22,gap:14,marginBottom:18},
-  title:{fontSize:25,fontWeight:'700',color:colors.text,letterSpacing:-0.7},
+  card:{backgroundColor:'#fff',borderWidth:1,borderColor:colors.border,borderRadius:13,padding:24,gap:14,marginBottom:18},
+  title:{fontSize:28,fontWeight:'700',color:colors.text,letterSpacing:-0.7},
   h2:{fontSize:17,fontWeight:'700',color:colors.text},
   text:{fontSize:16,color:colors.text,lineHeight:23},
   muted:{fontSize:14,color:colors.muted,lineHeight:22},
