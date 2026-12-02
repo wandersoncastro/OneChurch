@@ -1,19 +1,18 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import type { Congregation, Entry, Member } from '../types';
+import { Text, View } from 'react-native';
+import type { Congregation, Entry, ExpenseType, Member } from '../types';
 import { money } from '../lib/finance';
-import { Badge, colors, ui } from './ui';
+import { Badge, Button, colors, ui } from './ui';
+import { DataTable } from './DataTable';
 
-export function EntryTable({entries,members,congregations}:{entries:Entry[];members:Member[];congregations:Congregation[]}){
-  const cell={flex:1,minWidth:120,paddingHorizontal:16,paddingVertical:17};
-  return entries.length?<ScrollView horizontal contentContainerStyle={{flexGrow:1}}><View style={{flex:1,minWidth:740}}>
-    <View style={{flexDirection:'row',backgroundColor:'#fcfcfe'}}>{['Data','Membro / Descrição','Congregação','Tipo','Valor'].map((label,i)=><Text key={label} style={[cell,{fontSize:12,color:colors.muted,fontWeight:'600',flex:i===1?1.6:1,textAlign:i===4?'right':'left'}]}>{label}</Text>)}</View>
-    {entries.map(e=><View key={e.id} style={{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderColor:'#f0f2f6'}}>
-      <Text style={[cell,ui.muted]}>{e.date.split('-').reverse().join('/')}</Text>
-      <Text style={[cell,{flex:1.6,color:colors.text,fontSize:14,fontWeight:'600'}]}>{members.find(m=>m.id===e.member_id)?.name||e.description||'Lançamento'}</Text>
-      <Text style={[cell,ui.muted]}>{congregations.find(c=>c.id===e.congregation_id)?.name}</Text>
-      <View style={cell}><Badge>{e.voided_at?'Estornado':e.kind==='dizimo'?'Dízimo':e.kind==='oferta'?'Oferta':'Despesa'}</Badge></View>
-      <Text style={[cell,{textAlign:'right',fontWeight:'600',fontSize:14,color:e.voided_at?colors.muted:e.kind==='despesa'?colors.red:colors.green}]}>{money(e.amount_cents)}</Text>
-    </View>)}
-  </View></ScrollView>:<Text style={ui.empty}>Nenhum lançamento neste período.</Text>;
+export function EntryTable({entries,members,congregations,expenseTypes=[],onReceipt,onVoid}:{entries:Entry[];members:Member[];congregations:Congregation[];expenseTypes?:ExpenseType[];onReceipt?:(id:string)=>void;onVoid?:(entry:Entry)=>void}){
+  const actions=Boolean(onReceipt||onVoid),methods:Record<string,string>={pix:'Pix',dinheiro:'Dinheiro',transferencia:'Transferência',cartao:'Cartão',outro:'Outro'};
+  return <DataTable columns={[{title:'Descrição / membro',flex:1.7},{title:'Congregação'},{title:'Tipo'},{title:'Data'},{title:'Valor',right:true},...(actions?[{title:'Ações',flex:1.5}]:[])]} empty="Nenhum lançamento neste período. Comece registrando um dízimo, oferta ou despesa." rows={entries.map(e=>({id:e.id,cells:[
+    <View><Text style={[ui.text,{fontSize:14,fontWeight:'600'}]}>{members.find(m=>m.id===e.member_id)?.name||e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||(e.kind==='oferta'?'Oferta sem identificação':'Dízimo')}</Text><Text style={[ui.muted,{fontSize:12,marginTop:5}]}>{e.voided_at?'Estornado: '+e.void_reason:e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||methods[e.method]||e.method}</Text></View>,
+    congregations.find(c=>c.id===e.congregation_id)?.name||'—',
+    <Badge>{e.voided_at?'Estornado':e.kind==='dizimo'?'Dízimo':e.kind==='oferta'?'Oferta':'Despesa'}</Badge>,
+    e.date.split('-').reverse().join('/'),
+    <Text style={{textAlign:'right',fontWeight:'600',fontSize:14,color:e.voided_at?colors.muted:e.kind==='despesa'?colors.red:colors.green}}>{e.kind==='despesa'?'− ':''}{money(e.amount_cents)}</Text>,
+    ...(actions?[<View style={[ui.row,{gap:8}]}>{!e.voided_at&&e.kind==='dizimo'&&onReceipt?<Button title="Comprovante" secondary onPress={()=>onReceipt(e.id)}/>:null}{!e.voided_at&&onVoid?<Button title="Estornar" danger onPress={()=>onVoid(e)}/>:null}</View>]:[])
+  ]}))}/>;
 }
