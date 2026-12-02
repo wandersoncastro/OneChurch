@@ -1,0 +1,17 @@
+{
+  "name": "onechurch-workspace",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "start": "npm run start -w @onechurch/app",
+    "web": "npm run web -w @onechurch/app",
+    "android": "npm run android -w @onechurch/app",
+    "ios": "npm run ios -w @onechurch/app",
+    "build": "npm run build -w @onechurch/app",
+    "preview": "node scripts/preview.mjs",
+    "typecheck": "npm run typecheck -w @onechurch/app",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": { "@electric-sql/pglite": "0.6.1" }
+}

@@ -1,6 +1,8 @@
 node_modules/
 .expo/
 dist/
+dist-native/
+migration-data/
 web-build/
 .vercel/
 .env

@@ -1,0 +1,19 @@
+project_id = "onechurch"
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+[db]
+major_version = 17
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["onechurch://", "http://localhost:8081"]
+enable_signup = false
+minimum_password_length = 10
+[storage]
+enabled = true
+file_size_limit = "2MiB"
+[functions.manage-user]
+verify_jwt = false

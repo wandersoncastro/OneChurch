@@ -1,0 +1,9 @@
+export type Role = 'admin' | 'tesoureiro' | 'secretaria' | 'consulta';
+export type Profile = { id: string; name: string; email: string; role: Role; congregation_id: string | null; active: boolean; signature_path: string };
+export type Congregation = { id: string; name: string; kind: 'sede' | 'congregacao'; address: string; leader: string };
+export type ExpenseType = { id: string; name: string };
+export type Member = { id: string; name: string; congregation_id: string; cpf: string; rg: string; phone: string; email: string; birth_date: string | null; baptism_date: string | null; marital_status: string; position: string; address: string; nationality: string; birthplace: string; father: string; mother: string; photo_path: string; signature_path: string; active: boolean };
+export type Entry = { id: string; receipt_number: number; kind: 'dizimo'|'oferta'|'despesa'; congregation_id: string; member_id: string | null; expense_type_id: string | null; amount_cents: number; date: string; description: string; method: string; created_by: string; voided_at: string | null; void_reason: string | null };
+export type Receipt = { id: string; receipt_number: number; member_name: string; congregation_name: string; date: string; amount_cents: number; treasurer_name: string; signature_path: string; issued_at: string };
+export type Report = { total: { gross: number; expenses: number; net: number; tithes: number; offerings: number }; congregations: { id: string; name: string; gross: number; expenses: number; net: number }[]; expense_types: { name: string; total: number }[] };
+export type Settings = { pastor_name: string; pastor_signature_path: string };

@@ -1,5 +1,7 @@
 # OneChurch
 
+> Implementação legada preservada. A versão principal agora usa React Native/Expo em `../apps/onechurch`, Supabase e Vercel. Consulte o `README.md` da raiz para executar e publicar a nova aplicação. Este servidor SQLite não é usado pela versão nova.
+
 Nova implementação independente. Os diretórios `dizimos_project` e `carteirinha_export_v2` foram preservados como referência, sem migração automática dos dados antigos.
 
 ## Iniciar no Windows
