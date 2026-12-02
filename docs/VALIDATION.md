@@ -35,12 +35,18 @@ A exportação web foi aberta no navegador. A demonstração somente leitura apr
 
 A imagem PNG é preparada antes do toque em Compartilhar, preservando a ativação exigida pela Web Share API. Testes com APIs de navegador simuladas verificam envio do arquivo ao seletor, cancelamento sem efeitos adicionais, download alternativo e bloqueio enquanto a imagem não foi preparada. O envio efetivo para um contato do WhatsApp não foi executado.
 
-O atalho Carteirinha foi restaurado na grade e no cadastro do membro, levando o membro selecionado ao módulo. A emissão da carteirinha continua pendente.
+O atalho Carteirinha foi restaurado na grade e no cadastro do membro, levando o membro selecionado ao módulo. O módulo passou a renderizar frente e verso com os dados cadastrados, foto e assinaturas.
 
 ## Infraestrutura hospedada
 
-Supabase e Vercel foram vinculados e publicados. As quatro migrations foram executadas no PostgreSQL hospedado; as oito tabelas têm RLS e as funções privilegiadas ficam no schema `private`, atrás dos RPCs públicos invoker. O diagnóstico Supabase após a migração não retornou avisos/erros no nível WARN. Há 19 testes locais aprovados.
+Supabase e Vercel foram vinculados e publicados. As quatro migrations foram executadas no PostgreSQL hospedado; as oito tabelas têm RLS e as funções privilegiadas ficam no schema `private`, atrás dos RPCs públicos invoker. O diagnóstico Supabase após a migração não retornou avisos/erros no nível WARN. Há 21 testes locais aprovados.
 
 `npm run check:remote` usa apenas a chave publicável: confirmou Auth ativo com cadastro público bloqueado, rejeição de acesso anônimo às oito tabelas e relatórios, rejeição de token ausente/inválido pela Edge Function em Deno, resposta da aplicação web e presença do Supabase correto no bundle. A checagem de chaves administrativas procura valores completos, não apenas o prefixo citado pelo próprio SDK.
 
-A tela de login publicada foi aberta e conferida no navegador. Logs Vercel dos últimos cinco minutos não retornaram erros de runtime no momento da verificação. O primeiro administrador já acessou a produção; a navegação autenticada, os formulários em computador/celular e as prévias de assinaturas cadastradas foram conferidos. O fluxo completo de emissão/compartilhamento com lançamento real ainda precisa de validação pelo proprietário. Não houve importação dos dados antigos, build APK/IPA assinado ou envio às lojas. A emissão da carteirinha com layout original e assinaturas continua pendente.
+A tela de login publicada foi aberta e conferida no navegador. Logs Vercel dos últimos cinco minutos não retornaram erros de runtime no momento da verificação. O primeiro administrador já acessou a produção; a navegação autenticada, os formulários em computador/celular e as prévias de assinaturas cadastradas foram conferidos. O fluxo completo de emissão/compartilhamento com lançamento real ainda precisa de validação pelo proprietário. Não houve importação dos dados antigos, build APK/IPA assinado ou envio às lojas. A emissão da carteirinha usa o modelo institucional fornecido e as assinaturas cadastradas.
+
+## Carteirinha integrada
+
+PDF A4 com duas faces de 85,6 × 53,9 mm e preferência de escala sem ajuste. Testes verificam o tamanho da página, as duas imagens embutidas, a escala física e a recusa de URLs externas/HTML nas imagens de impressão. A geração ocorre no cliente, a partir das imagens que o usuário autenticado pode acessar no Storage privado; o PDF não contém URLs assinadas. Membros inativos não podem emitir; foto/assinaturas ausentes geram aviso e espaços em branco.
+
+Conferência local: prévia em dados fictícios, troca de membro, preparação da impressão e download do PDF no navegador. O arquivo foi reaberto com pdfinfo e renderizado com Poppler; as duas faces ficaram visíveis, sem cortes, em uma página A4. Viewport 390 × 844: largura do documento de 390 px e cartões de 290 px, empilhados. As exportações web e Hermes Android/iOS passaram; não houve impressão física nem teste em aparelho nativo.

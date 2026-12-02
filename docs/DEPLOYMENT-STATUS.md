@@ -15,11 +15,11 @@
 - Edge Function `manage-user` publicada, validando bearer token e perfil administrativo no servidor.
 - Auth: URL oficial de produção configurada, redirects de desenvolvimento e aplicativo, senha mínima de 10 caracteres. As configurações remotas não declaradas no arquivo local foram preservadas.
 - `supabase db advisors`: nenhum aviso/erro no nível WARN após os ajustes.
-- Testes locais: 15 aprovados. Testes remotos confirmaram bloqueio de leitura anônima das oito tabelas, relatórios protegidos, função administrativa rejeitando tokens ausentes/inválidos e bundle web conectado ao projeto correto.
+- Testes locais: 21 aprovados. Testes remotos confirmaram bloqueio de leitura anônima das oito tabelas, relatórios protegidos, função administrativa rejeitando tokens ausentes/inválidos e bundle web conectado ao projeto correto.
 - Logs Vercel consultados no intervalo suportado pelo plano Hobby: nenhum erro de runtime retornado. A aplicação é estática; o backend está no Supabase.
 
-**Primeiro acesso pendente:** criar o primeiro usuário em Authentication → Users → Create new user, com e-mail confirmado e senha definida pelo proprietário. Em seguida, entrar na aplicação e informar nome da sede e do administrador. A validação autenticada completa depende dessa etapa; não criamos senha padrão nem enviamos convites por e-mail.
+**Primeiro acesso concluído:** o proprietário criou e autenticou a conta administrativa e configurou a sede. Cadastros, prévias de assinaturas, emissão de comprovante e download de PNG foram conferidos em produção.
 
 Os acessos oficiais do Git Credential Manager, Supabase CLI e Vercel CLI foram autorizados pelo proprietário, com o Vercel limitado ao time OneChurch. Tokens e arquivos locais dessas ferramentas não estão no Git.
 
-Dados SQLite antigos não foram importados. A carteirinha com layout original/assinaturas e os binários mobile assinados continuam pendentes, conforme o README.
+Dados SQLite antigos não foram importados. A carteirinha usa o modelo fornecido, com prévia integrada, assinaturas, impressão e PDF. Os binários mobile assinados continuam pendentes, conforme o README.

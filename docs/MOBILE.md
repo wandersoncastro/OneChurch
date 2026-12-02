@@ -59,3 +59,7 @@ O Android de produção usa AAB. As lojas exigem contas de desenvolvedor, creden
 ## Comprovante no WhatsApp
 
 O dízimo é registrado no Supabase. Na emissão, o servidor valida o escopo e fixa os dados e a assinatura do autor do lançamento. O aplicativo captura a view em PNG e usa o seletor nativo de compartilhamento; o usuário escolhe o WhatsApp e a conversa. Na web, há download de PNG. O funcionamento em aparelhos reais ainda deve ser verificado após conectar o Supabase e gerar o build.
+
+## Carteirinha
+
+O cadastro fornece os dados, a foto e as assinaturas. As duas faces são capturadas em PNG e incorporadas ao PDF A4, com tamanho de cartão de 85,6 × 53,9 mm. No aplicativo, Salvar PDF abre o seletor de arquivos/compartilhamento e Imprimir usa Expo Print. Verificar impressoras e compartilhamento em dispositivos físicos após gerar o build assinado.

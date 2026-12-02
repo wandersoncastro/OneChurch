@@ -30,10 +30,10 @@ Sem as variáveis, a tela inicial oferece uma demonstração **somente leitura**
 - Valores inteiros em centavos; estorno com motivo; histórico de auditoria no banco; lançamentos sem edição/descarte direto pelo cliente.
 - Relatórios agregados no PostgreSQL por período, congregação e tipo de despesa, sem truncar totais no limite de linhas da API; exportação CSV.
 - Assinaturas de pastor e tesoureiros; comprovante de dízimo com assinatura do autor do lançamento, valor por extenso e histórico preservado na primeira emissão.
-- PNG do comprovante: download na web e seletor nativo de compartilhamento no Android/iOS. Nenhuma mensagem é enviada automaticamente.
+- PNG do comprovante: download e compartilhamento de arquivo em navegadores compatíveis; seletor nativo no Android/iOS. Nenhuma mensagem é enviada automaticamente.
 - Gerenciamento de usuários por Edge Function, com verificação do administrador no servidor. A chave administrativa fica apenas no ambiente da função.
 
-**Carteirinha:** o modelo antigo está preservado. A reprodução exata desse layout e a aplicação das assinaturas do pastor e membro à carteirinha **continuam pendentes**. A nova tela informa essa pendência; os dados e imagens necessários já têm cadastro e armazenamento. A limitação anterior de edição desse bloco não foi contornada na migração.
+**Carteirinha:** prévia de frente e verso integrada ao cadastro, com a arte institucional e as posições do modelo `carteirinha_export_v2`, foto do membro e assinaturas do membro/pastor. O atalho na grade e no cadastro já seleciona o membro. **Imprimir** abre a impressão; **Salvar PDF** gera uma folha A4 com as duas faces no tamanho físico de 85,6 × 53,9 mm. Campos/imagens ausentes são indicados na tela; não são substituídos pelos dados de exemplo. Membros inativos não podem emitir. QR e símbolos institucionais são os arquivos fornecidos no modelo, sem serviço de verificação de identidade por QR.
 
 ## Aplicativos para celular
 

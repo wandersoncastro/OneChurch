@@ -24,3 +24,6 @@ Thumbs.db
 
 .vercel
 .env*
+
+tmp/
+output/
