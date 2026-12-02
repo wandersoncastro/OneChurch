@@ -27,11 +27,26 @@ Antes da primeira distribuição, confirme os identificadores `br.org.onechurch.
 
 ## APK Android para instalar
 
+### Compilação local no Windows
+
+Com o Android Studio, Android SDK e JDK instalados, é possível gerar um APK que funciona sem Expo Go e sem conta Expo:
+
+```powershell
+# Na raiz do repositório, após npm ci e configuração do .env.local do aplicativo:
+powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1
+```
+
+O arquivo fica em `output/android/OneChurch-teste.apk`. Ele incorpora o JavaScript e a configuração pública do Supabase. O projeto Android é gerado pelo Expo e fica ignorado no Git, assim como o APK e os arquivos de assinatura. Este pacote usa a assinatura de desenvolvimento do template para testes internos; a distribuição definitiva exige uma chave própria e persistente. Não é necessário manter o computador ligado para usar o APK instalado.
+
+Primeiro APK de teste gerado em 02/12/2026: versão 2.0.0, pacote `br.org.onechurch.app`, Android 7.0/API 24 ou superior, com ARM 32/64 bits e x86/x86_64. A assinatura e a instalação foram verificadas, e o aplicativo iniciou no emulador sem erro fatal registrado. Login, impressão e compartilhamento em celular físico ainda precisam de validação no aparelho. A configuração Expo inclui um plugin que encurta a pasta intermediária do CMake para compilar no Windows sem exceder o limite dos caminhos.
+
+### Compilação em nuvem com Expo
+
 ```powershell
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-O perfil `preview` gera APK para distribuição interna. Quando o build terminar, o EAS fornece o link de instalação. **Ainda não foi gerado um APK nesta entrega**, pois o projeto não está vinculado a uma conta Expo.
+O perfil `preview` gera APK para distribuição interna. Quando o build terminar, o EAS fornece o link de instalação. Essa alternativa precisa do projeto vinculado a uma conta Expo.
 
 ## iPhone
 
