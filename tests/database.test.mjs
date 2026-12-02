@@ -65,6 +65,28 @@ test('Supabase migrations: real PostgreSQL policies and financial RPCs',async t=
       assert.deepEqual((await rpc('select public.issue_receipt($1) receipt',[entryId])).rows[0].receipt,first);
       await assert.rejects(()=>rpc("update public.receipts set snapshot='{}'"));
     });
+    await t.test('secretariat has member/card access but no financial data or RPCs',async()=>{
+      await identity(ids.secretary);
+      assert.equal((await rpc('select * from public.members')).rows.length,1);
+      assert.equal((await rpc('select * from public.congregations')).rows.length,1);
+      assert.equal((await rpc('select * from public.document_settings')).rows.length,1);
+      for(const table of ['entries','receipts','expense_types'])assert.equal((await rpc('select * from public.'+table)).rows.length,0,table+' must be hidden');
+      await assert.rejects(()=>rpc('select public.financial_report($1,$2,null)',['2026-12-01','2026-12-31']),/Acesso não autorizado/);
+      await assert.rejects(()=>rpc('select private.financial_report($1,$2,null)',['2026-12-01','2026-12-31']),/Acesso não autorizado/);
+      await assert.rejects(()=>create('oferta',100,null));
+      await assert.rejects(()=>rpc('select public.issue_receipt($1)',[entryId]));
+      await assert.rejects(()=>rpc('select public.void_entry($1,$2)',[entryId,'Proibido']));
+      assert.equal((await rpc('select public.media_allowed($1,false) ok',['users/'+ids.treasurer+'/signature-original.png'])).rows[0].ok,false);
+      assert.equal((await rpc('select public.media_allowed($1,true) ok',['congregations/'+ids.branch+'/member/photo.png'])).rows[0].ok,true);
+      assert.equal((await rpc("select public.media_allowed('global/pastor/assinatura.png',false) ok")).rows[0].ok,true);
+      // Even a secretariat profile with access to all congregations cannot read finance.
+      await db.exec('reset role');await db.query('update public.profiles set congregation_id=null where id=$1',[ids.secretary]);await identity(ids.secretary);
+      assert.equal((await rpc('select * from public.congregations')).rows.length,2);
+      assert.equal((await rpc('select * from public.entries')).rows.length,0);
+      await assert.rejects(()=>rpc('select public.financial_report($1,$2,null)',['2026-12-01','2026-12-31']));
+      await identity(ids.viewer);assert.ok((await rpc('select * from public.entries')).rows.length>0);
+      assert.ok((await rpc('select public.financial_report($1,$2,null) report',['2026-12-01','2026-12-31'])).rows[0].report.total.gross>0);
+    });
     await t.test('voids exclude totals and prohibit receipt reissue',async()=>{
       await identity(ids.treasurer);await assert.rejects(()=>rpc('select public.void_entry($1,$2)',[entryId,'']));await rpc('select public.void_entry($1,$2)',[entryId,'Duplicidade']);
       const summary=(await rpc('select public.financial_report($1,$2,null) report',['2026-12-01','2026-12-31'])).rows[0].report;assert.equal(summary.total.net,-901);assert.equal(summary.total.gross,2099);
