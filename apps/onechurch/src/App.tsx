@@ -103,7 +103,13 @@ function Root(){
   </SafeAreaView>;
 }
 
-function Brand({compact=false,light=false}:{compact?:boolean;light?:boolean}){return <View accessibilityLabel="OneChurch · Gestão da igreja" style={{alignItems:'flex-start',maxWidth:'100%'}}><View style={{backgroundColor:'#fff',borderRadius:light?12:0,paddingHorizontal:light?12:0,paddingVertical:light?4:0,maxWidth:'100%'}}><Image accessibilityLabel="OneChurch" source={require('../assets/onechurch-brand.png')} resizeMode="contain" style={{width:compact?148:light?280:204,height:compact?49:light?93:68,maxWidth:'100%'}}/></View>{!compact?<Text style={{fontSize:10,letterSpacing:1.6,color:light?'#bdc5d4':colors.muted,marginTop:4,alignSelf:'center'}}>GESTÃO DA IGREJA</Text>:null}</View>;}
+function Brand({compact=false,light=false}:{compact?:boolean;light?:boolean}){
+  if(light)return <View accessibilityLabel="OneChurch · Gestão da igreja" style={{flexDirection:'row',alignItems:'center',gap:14,alignSelf:'flex-start'}}>
+    <View style={{width:52,height:52,overflow:'hidden',borderRadius:14}}><Image source={require('../assets/onechurch-brand.png')} resizeMode="contain" style={{position:'absolute',width:244,height:82,left:-8,top:-16}}/></View>
+    <View><Text style={{fontSize:32,fontWeight:'800',letterSpacing:-1.2,color:'#fff'}}>OneChurch</Text><Text style={{fontSize:10,letterSpacing:2,color:'#bdc5d4',marginTop:5}}>GESTÃO DA IGREJA</Text></View>
+  </View>;
+  return <View accessibilityLabel="OneChurch · Gestão da igreja" style={{alignItems:'flex-start',maxWidth:'100%'}}><Image accessibilityLabel="OneChurch" source={require('../assets/onechurch-brand.png')} resizeMode="contain" style={{width:compact?148:204,height:compact?49:68,maxWidth:'100%'}}/>{!compact?<Text style={{fontSize:10,letterSpacing:1.6,color:colors.muted,marginTop:4,alignSelf:'center'}}>GESTÃO DA IGREJA</Text>:null}</View>;
+}
 function FinancialFilters({congregations,from,to,congregation,scoped,onApply}:{congregations:Congregation[];from:string;to:string;congregation:string;scoped:boolean;onApply:(start:string,end:string,branch:string)=>void}){
   const [start,setStart]=useState(from),[end,setEnd]=useState(to),[branch,setBranch]=useState(congregation),[error,setError]=useState('');
   function apply(){const valid=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;if(!valid(start)||!valid(end)||start>end){setError('Informe um período válido no formato AAAA-MM-DD.');return;}setError('');onApply(start,end,branch);}
