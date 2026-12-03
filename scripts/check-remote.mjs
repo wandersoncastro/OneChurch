@@ -9,11 +9,16 @@ const settings=await fetch(url+'/auth/v1/settings',{headers});
 assert.equal(settings.status,200,'Supabase Auth deve responder à chave pública.');
 assert.equal((await settings.json()).disable_signup,true,'Cadastro público precisa estar desabilitado.');
 console.log('PASS · Supabase Auth ativo; cadastro público desabilitado');
-for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit']){
+for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit','church_events','event_assignments','event_assignment_history']){
   const response=await fetch(url+'/rest/v1/'+table+'?select=*',{headers});
   assert([401,403].includes(response.status),`${table}: acesso anônimo inesperado (${response.status}).`);
   console.log('PASS · '+table+' bloqueia leitura anônima');
 }
+const agenda=await fetch(url+'/rest/v1/public_agenda_entries?select=*',{headers});
+assert.equal(agenda.status,200,'Agenda publicada deve permitir consulta sem login.');
+const publications=await agenda.json();assert(Array.isArray(publications));
+for(const event of publications)for(const field of ['internal_notes','planned_member_id','actual_member_id','cpf','phone'])assert(!(field in event),'A projeção pública contém campo interno: '+field);
+console.log('PASS · agenda pública acessível sem login, com campos restritos');
 const report=await fetch(url+'/rest/v1/rpc/financial_report',{method:'POST',headers,body:JSON.stringify({p_from:'2026-01-01',p_to:'2026-12-31'})});
 assert([401,403].includes(report.status),'Relatórios devem exigir sessão.');
 console.log('PASS · relatórios exigem sessão');

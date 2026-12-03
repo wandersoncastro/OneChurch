@@ -4,6 +4,12 @@ A implementação principal está em **`apps/onechurch`**, com **React Native + 
 
 Os projetos em `onechurch`, `dizimos_project`, `carteirinha_export` e `carteirinha_export_v2` são referências preservadas no Git. O servidor SQLite da primeira versão não é o backend da nova aplicação e não deve ser publicado na Vercel.
 
+## Versão estável e evolução
+
+A versão anterior está preservada na tag **`v2.0.2-stable`**. O guia [RESTORE-2.0.2.md](docs/RESTORE-2.0.2.md) registra código, APK, arquivos web e instruções de retorno. As cópias locais ficam em `backups/stable-2.0.2-2026-12-03/`, fora do Git; não incluem os dados privados do Supabase.
+
+O [plano de evolução](docs/plans/EVOLUCAO.md) acompanha o documento fornecido pelo usuário. A primeira etapa acrescenta a agenda pública sem login, mantendo a gestão em **Entrar / Gestão**. A nova gestão de agenda e escalas está disponível ao Administrador; os demais perfis conservam os acessos anteriores.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:
@@ -23,6 +29,8 @@ Sem as variáveis, a tela inicial oferece uma demonstração **somente leitura**
 
 ## Funcionalidades implementadas
 
+- Agenda pública de cultos/eventos; publicação explícita, nome do dirigente opcional e observações internas restritas.
+- Gestão de ocorrências avulsas/semanais, escala manual, conflitos de horário e histórico de substituições. Rodízio automático e notificações ficam para as próximas etapas.
 - Login Supabase Auth e configuração inicial da sede pelo primeiro administrador autenticado.
 - Perfis de administração, tesouraria, secretaria e consulta; abrangência geral ou restrita a uma congregação, validada com RLS no banco.
 - Cadastro e edição de congregações e membros, com foto e assinatura opcionais em bucket privado.
@@ -43,13 +51,13 @@ npm start
 
 Use o Expo Go compatível com SDK 58 para desenvolvimento. Android e iPhone podem se conectar ao servidor de desenvolvimento pela rede local. O aplicativo deve estar configurado com as variáveis Supabase antes de abrir cadastros reais.
 
-Perfis EAS estão em `apps/onechurch/eas.json`: APK de teste Android, simulador iOS e produção para as lojas. Veja [MOBILE.md](docs/MOBILE.md). As compilações JavaScript/Hermes das duas plataformas foram verificadas; **isso não equivale a um APK/IPA assinado**. Esses binários precisam do projeto Expo e, para iPhone físico/distribuição, das credenciais Apple pertinentes.
+Perfis EAS estão em `apps/onechurch/eas.json`: APK de teste Android, simulador iOS e produção para as lojas. Veja [MOBILE.md](docs/MOBILE.md). As compilações JavaScript/Hermes das duas plataformas foram verificadas; o APK Android também pode ser gerado localmente por `scripts/build-android.ps1`. A distribuição para iPhone exige as credenciais Apple pertinentes.
 
 ## Publicação
 
 Veja [DEPLOY.md](docs/DEPLOY.md) para criar Supabase, aplicar migrations, publicar a função administrativa e configurar Vercel. O `vercel.json` da raiz exporta `apps/onechurch/dist`.
 
-Ambiente web publicado: **https://onechurch-ten.vercel.app**. Supabase, Vercel e o repositório https://github.com/wandersoncastro/OneChurch estão vinculados. Veja [DEPLOYMENT-STATUS.md](docs/DEPLOYMENT-STATUS.md) para o estado verificado. O primeiro usuário administrador do aplicativo ainda precisa ser criado; não há binário mobile distribuído.
+Ambiente web publicado: **https://onechurch-ten.vercel.app**. Supabase, Vercel e o repositório https://github.com/wandersoncastro/OneChurch estão vinculados. Veja [DEPLOYMENT-STATUS.md](docs/DEPLOYMENT-STATUS.md) para o estado verificado. O sistema já está conectado e tem APK Android de teste. Acesso à gestão usa as contas existentes; a agenda pública dispensa login.
 
 ## Validar
 
