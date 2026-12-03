@@ -46,6 +46,8 @@ O build local mantém o cache Gradle em `.g/` (ignorado pelo Git), com caminho c
 
 A versão 2.0.2 (`versionCode: 3`) corrige o texto cortado nos seletores nativos: no Android a altura inclui os 32dp de espaçamento interno e acompanha a escala de fonte do aparelho. No iOS, o seletor usa a altura da roda nativa. A correção vale para todos os campos que usam `Choice`, incluindo filtros e formulários.
 
+A versão 2.1.0 (`versionCode: 4`) acrescenta a área pública e a agenda/escalas. O APK gerado está em `output/android/OneChurch-2.1.0.apk`; sua assinatura foi comparada com o APK estável 2.0.2 e é compatível com atualização. A versão anterior e seus arquivos web estão preservados conforme [RESTORE-2.0.2.md](RESTORE-2.0.2.md). Build e assinatura foram verificados; a navegação pública e o formulário de gestão foram conferidos no navegador, inclusive em tamanho de celular. O uso em aparelho físico continua sujeito à validação no aparelho.
+
 ### Compilação em nuvem com Expo
 
 ```powershell

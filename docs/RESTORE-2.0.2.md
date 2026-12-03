@@ -27,7 +27,7 @@ git fetch origin --tags
 git worktree add ../OneChurch-restore-2.0.2 -b codex/restore-2.0.2 v2.0.2-stable
 ```
 
-Se o repositório remoto estiver indisponível, `git clone OneChurch-v2.0.2.git.bundle OneChurch-restore` recupera a tag a partir da cópia local. Para recompilar, execute `npm ci` e configure novamente as variáveis públicas Supabase; credenciais não foram incluídas no backup.
+Se o repositório remoto estiver indisponível, execute `git clone --branch v2.0.2-stable OneChurch-v2.0.2.git.bundle OneChurch-restore` a partir da pasta do backup. Esse procedimento foi testado em uma pasta separada e recuperou o commit original. A tag abre em modo de consulta; crie uma branch com `git switch -c codex/restore-2.0.2` antes de fazer mudanças. Para recompilar, execute `npm ci` e configure novamente as variáveis públicas Supabase; credenciais não foram incluídas no backup.
 
 ## Voltar a web
 
