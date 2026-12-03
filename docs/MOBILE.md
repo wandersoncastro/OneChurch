@@ -44,6 +44,8 @@ A versão 2.0.1 usa o emblema da nova logo OneChurch no ícone Android/iOS e no 
 
 O build local mantém o cache Gradle em `.g/` (ignorado pelo Git), com caminho curto para evitar o limite do Ninja nos headers do React Native no Windows.
 
+A versão 2.0.2 (`versionCode: 3`) corrige o texto cortado nos seletores nativos: no Android a altura inclui os 32dp de espaçamento interno e acompanha a escala de fonte do aparelho. No iOS, o seletor usa a altura da roda nativa. A correção vale para todos os campos que usam `Choice`, incluindo filtros e formulários.
+
 ### Compilação em nuvem com Expo
 
 ```powershell
