@@ -40,6 +40,8 @@ O arquivo fica em `output/android/OneChurch-teste.apk`. Ele incorpora o JavaScri
 
 Primeiro APK de teste gerado em 02/12/2026: versão 2.0.0, pacote `br.org.onechurch.app`, Android 7.0/API 24 ou superior, com ARM 32/64 bits e x86/x86_64. A assinatura e a instalação foram verificadas, e o aplicativo iniciou no emulador sem erro fatal registrado. Login, impressão e compartilhamento em celular físico ainda precisam de validação no aparelho. A configuração Expo inclui um plugin que encurta a pasta intermediária do CMake para compilar no Windows sem exceder o limite dos caminhos.
 
+A versão 2.0.1 usa o emblema da nova logo OneChurch no ícone Android/iOS e no favicon. O Android usa `versionCode: 2` para atualizar a instalação anterior. Os ícones estão em `apps/onechurch/assets/onechurch-icon.png` e `onechurch-adaptive-icon.png`; `node scripts/generate-brand-icons.cjs` os recria a partir da logo original, sem redesenhar o símbolo. O ícone adaptativo tem margem de segurança para as máscaras do Android.
+
 ### Compilação em nuvem com Expo
 
 ```powershell
