@@ -42,6 +42,8 @@ Primeiro APK de teste gerado em 02/12/2026: versão 2.0.0, pacote `br.org.onechu
 
 A versão 2.0.1 usa o emblema da nova logo OneChurch no ícone Android/iOS e no favicon. O Android usa `versionCode: 2` para atualizar a instalação anterior. Os ícones estão em `apps/onechurch/assets/onechurch-icon.png` e `onechurch-adaptive-icon.png`; `node scripts/generate-brand-icons.cjs` os recria a partir da logo original, sem redesenhar o símbolo. O ícone adaptativo tem margem de segurança para as máscaras do Android.
 
+O build local mantém o cache Gradle em `.g/` (ignorado pelo Git), com caminho curto para evitar o limite do Ninja nos headers do React Native no Windows.
+
 ### Compilação em nuvem com Expo
 
 ```powershell

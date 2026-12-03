@@ -8,7 +8,8 @@ if (-not $env:JAVA_HOME) {
 if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android/Sdk' }
 if (-not (Test-Path "$env:JAVA_HOME/bin/java.exe")) { throw 'Configure JAVA_HOME com o JDK do Android Studio.' }
 if (-not (Test-Path "$env:ANDROID_HOME/platforms")) { throw 'Configure o Android SDK no Android Studio.' }
-$env:GRADLE_USER_HOME = Join-Path $workspace 'tmp/gradle-cache'
+# Keep extracted React Native header paths below the Windows/Ninja path limit.
+$env:GRADLE_USER_HOME = Join-Path $workspace '.g'
 $env:NODE_ENV = 'production'
 Push-Location $app
 try {
