@@ -19,6 +19,11 @@ assert.equal(agenda.status,200,'Agenda publicada deve permitir consulta sem logi
 const publications=await agenda.json();assert(Array.isArray(publications));
 for(const event of publications)for(const field of ['internal_notes','planned_member_id','actual_member_id','cpf','phone'])assert(!(field in event),'A projeção pública contém campo interno: '+field);
 console.log('PASS · agenda pública acessível sem login, com campos restritos');
+const notices=await fetch(url+'/rest/v1/public_notifications?select=id,congregation_id,congregation_name,title,body,created_at&limit=1',{headers});
+assert.equal(notices.status,200,'Avisos públicos devem permitir consulta sem login.');
+const dispatch=await fetch(url+'/functions/v1/dispatch-notifications',{method:'POST',headers,body:'{}'});
+assert.equal(dispatch.status,401,'Envio de notificações exige a credencial privada do servidor.');
+console.log('PASS · avisos públicos disponíveis; disparo de push protegido');
 const report=await fetch(url+'/rest/v1/rpc/financial_report',{method:'POST',headers,body:JSON.stringify({p_from:'2026-01-01',p_to:'2026-12-31'})});
 assert([401,403].includes(report.status),'Relatórios devem exigir sessão.');
 console.log('PASS · relatórios exigem sessão');

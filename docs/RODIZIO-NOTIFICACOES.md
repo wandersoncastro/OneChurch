@@ -43,3 +43,9 @@ Funções `push-register` e `dispatch-notifications`: a primeira valida a capaci
 Envio externo tem semântica de pelo menos uma tentativa: uma interrupção depois de o provedor aceitar e antes de o ticket ser salvo pode causar duplicidade. Aceite pelo Expo não comprova visualização pelo usuário. Entregas sem recibo por 24 horas e tentativas esgotadas são encerradas com erro.
 
 Os pontos de retorno `v2.0.2-stable` e `v2.1.0` permanecem preservados. Voltar o código não requer apagar tabelas novas; restauração de dados exige backup próprio do banco, Auth e Storage.
+
+## Validação da entrega
+
+Em 03/12/2026: 42 testes automatizados passaram, além do TypeScript, exportação web e compilação Android. Migrações e funções foram aplicadas no Supabase; o agendamento respondeu HTTP 200 sem dispositivos cadastrados. A checagem remota confirmou bloqueio anônimo das tabelas internas e do disparador. A aba Avisos foi conferida em produção, inclusive com largura de 390 px e sem rolagem horizontal. A gestão foi validada pelos testes de banco e compilação; falta teste de aceitação em aparelho físico e de push após configurar as contas.
+
+APK: `output/android/OneChurch-2.2.0.apk`, versão 2.2.0, código 5, pacote `br.org.onechurch.app`, 72.444.794 bytes. SHA-256: `443751326f6baf0c82772b4df25070ecc595623fbd041ce89351d4503d8cbfc5`. A assinatura foi validada e é a mesma do APK 2.1.0, permitindo atualização sem desinstalação.
