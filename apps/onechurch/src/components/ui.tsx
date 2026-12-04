@@ -26,7 +26,7 @@ export function Button({title,onPress,secondary=false,danger=false,disabled=fals
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[ui.button,secondary&&ui.secondary,danger&&ui.danger,{opacity:disabled?0.5:pressed?0.75:1}]}><Text style={[ui.buttonText,secondary&&{color:colors.text},danger&&{color:colors.red}]}>{title}</Text></Pressable>;
 }
 export function Field({label,...props}:TextInputProps&{label:string}){
-  const date=Platform.OS==='web'&&label.includes('AAAA-MM-DD');
+  const date=Platform.OS==='web'&&label.includes('AAAA-MM-DD')&&!label.includes('HH:MM');
   return <View style={ui.fieldWrap}><Text style={ui.label}>{date?label.replace(' (AAAA-MM-DD)',''):label}</Text>{date?React.createElement('input',{type:'date','aria-label':label.replace(' (AAAA-MM-DD)',''),value:props.value||'',disabled:props.editable===false,onChange:(event:React.ChangeEvent<HTMLInputElement>)=>props.onChangeText?.(event.target.value),style:{boxSizing:'border-box',width:'100%',minWidth:0,minHeight:46,border:'1px solid #dfe4ec',borderRadius:9,padding:'10px 12px',fontSize:16,color:colors.text,backgroundColor:'#fff',fontFamily:'inherit'}}):<TextInput accessibilityLabel={label} placeholderTextColor="#9aa3b2" style={ui.field} {...props}/>}</View>;
 }
 export function Choice({label,value,onChange,items,disabled=false}:{label:string;value:string;onChange:(value:string)=>void;items:{id:string;name:string}[];disabled?:boolean}){

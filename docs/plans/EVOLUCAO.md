@@ -33,7 +33,7 @@ Gravações sensíveis usam RPCs, implementação elevada no schema `private` e 
 
 ## Próximas entregas
 
-1. Rodízio automático: equipe de porteiros por congregação, indisponibilidades, sugestão pelo último serviço efetivamente realizado e indicação de vagas. Proposta de desempate: quem nunca serviu primeiro, depois data de entrada na equipe e ID estável. Confirmar essa regra antes de automatizar.
+1. Entregue em 2.2.0: rodízio por ocorrência, equipe por congregação, indisponibilidades e vagas. Regra confirmada: nunca serviu primeiro; depois maior tempo sem servir; empate pela entrada na equipe. Push externo depende da criação/configuração das contas Expo/Firebase.
 2. Avisos, horários regulares, ministérios e informações públicas das congregações; acompanhamento e notificações com consentimento e tratamento de dispositivos revogados.
 3. Inscrições, presença e oportunidades nos cultos; permissões específicas aprovadas por módulo, sem promover Secretaria à Tesouraria.
 4. Cargos e funções com vigência, transferências e histórico de membros/congregados; fechamento de caixa conforme novas regras contábeis aprovadas.
@@ -47,4 +47,4 @@ Gravações sensíveis usam RPCs, implementação elevada no schema `private` e 
 - Publicação e atualização do dirigente opcional aparecem no site/app sem expor IDs ou dados do cadastro do membro.
 - Testes PostgreSQL locais, typecheck, export web e build Android; nenhuma massa de dados fictícia na produção.
 
-O rodízio automático e as notificações ficam nas próximas etapas; a primeira entrega não deve apresentar esses itens como disponíveis.
+O rodízio e os avisos dentro do aplicativo foram implementados na segunda etapa. A ativação de notificações com o aplicativo fechado continua pendente de Expo/Firebase. Consulte [RODIZIO-NOTIFICACOES.md](../RODIZIO-NOTIFICACOES.md).

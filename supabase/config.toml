@@ -17,3 +17,7 @@ enabled = true
 file_size_limit = "2MiB"
 [functions.manage-user]
 verify_jwt = false
+[functions.push-register]
+verify_jwt = false
+[functions.dispatch-notifications]
+verify_jwt = false

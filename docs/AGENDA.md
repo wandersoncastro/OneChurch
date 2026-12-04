@@ -23,6 +23,6 @@ O servidor rejeita sobreposição de horários de uma pessoa em compromissos ati
 
 ## Limites desta etapa
 
-A escala é manual. Rodízio automático, cadastro de indisponibilidades, avisos, inscrições, notificações e cargos com histórico estão no plano das próximas entregas. A área pública de Congregações mostra as congregações com compromissos futuros publicados; ainda não é o cadastro público completo de endereços e contatos.
+A versão 2.2.0 acrescenta rodízio de portaria, indisponibilidades e avisos por congregação. Veja [RODIZIO-NOTIFICACOES.md](RODIZIO-NOTIFICACOES.md) para uso e ativação futura do push. Inscrições e cargos com histórico continuam nas próximas entregas. A área pública de Congregações mostra as congregações com compromissos futuros publicados; ainda não é o cadastro público completo de endereços e contatos.
 
 O ponto de retorno anterior está descrito em [RESTORE-2.0.2.md](RESTORE-2.0.2.md), e o plano completo em [plans/EVOLUCAO.md](plans/EVOLUCAO.md).

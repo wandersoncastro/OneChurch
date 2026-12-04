@@ -5,6 +5,7 @@ import {client} from '../lib/supabase';
 import {today} from '../lib/finance';
 import {agendaError,assignmentRoles,assignmentStatuses,eventDate,eventLocalDate,eventTime,type ChurchEvent,type Assignment,type AssignmentHistory} from '../lib/agenda';
 import {Button,Choice,colors,Editor,Field,Panel,ui} from './ui';
+import {RotationManager,PorterSuggestion} from './RotationManager';
 
 export function AgendaManager({members,congregations}:{members:Member[];congregations:Congregation[]}){
   const [month,setMonth]=useState(today().slice(0,7)),[period,setPeriod]=useState(month),[events,setEvents]=useState<ChurchEvent[]>([]),[assignments,setAssignments]=useState<Assignment[]>([]),[history,setHistory]=useState<AssignmentHistory[]>([]),[expanded,setExpanded]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -21,6 +22,7 @@ export function AgendaManager({members,congregations}:{members:Member[];congrega
   async function publication(event:ChurchEvent,published:boolean,cancelled:boolean){setBusy(true);setError('');try{const {error}=await client().rpc('set_event_publication',{p_id:event.id,p_published:published,p_cancelled:cancelled});if(error)throw error;await load();setNotice('Agenda atualizada.');}catch(e){setError(agendaError(e));}finally{setBusy(false);}}
   async function saved(){setEditor(null);setNotice('Salvo com sucesso.');await load();}
   return <>
+    <RotationManager members={members} congregations={congregations}/>
     <View style={[ui.row,{marginBottom:16}]}><Field label="Mês da agenda (AAAA-MM)" value={month} onChangeText={setMonth} maxLength={7}/><Button title="Consultar mês" secondary onPress={()=>{if(/^\d{4}-(0[1-9]|1[0-2])$/.test(month))setPeriod(month);else setError('Informe um mês válido: AAAA-MM.');}}/><Button title="+ Novo culto / evento" disabled={busy||!congregations.length} onPress={()=>setEditor({kind:'event'})}/></View>
     <Text style={[ui.muted,{marginBottom:18}]}>Monte a escala e publique os compromissos que deseja mostrar no site e no aplicativo. Horários de Brasília.</Text>
     {error?<Text accessibilityRole="alert" style={[ui.error,{marginBottom:16}]}>{error}</Text>:null}{notice?<Text style={[ui.muted,{marginBottom:16}]}>{notice}</Text>:null}{busy?<ActivityIndicator color={colors.orange}/>:null}
@@ -31,6 +33,7 @@ export function AgendaManager({members,congregations}:{members:Member[];congrega
       <View style={ui.row}><Button title="Editar ocorrência" secondary disabled={busy} onPress={()=>setEditor({kind:'event',event:e})}/><Button title={expanded===e.id?'Fechar escala':'Montar escala'} secondary onPress={()=>setExpanded(expanded===e.id?'':e.id)}/><Button title={e.is_published?'Despublicar':'Publicar'} disabled={busy} onPress={()=>publication(e,!e.is_published,e.status==='cancelled')}/><Button title={e.status==='cancelled'?'Reativar':'Cancelar compromisso'} secondary disabled={busy} onPress={()=>publication(e,e.is_published,e.status!=='cancelled')}/></View>
       {expanded===e.id?<View style={{gap:14,marginTop:12,borderTopWidth:1,borderColor:colors.border,paddingTop:18}}>
         <Text style={ui.h2}>Equipe e participações</Text>{!list.length?<Text style={ui.muted}>Ainda não há pessoas escaladas.</Text>:null}
+        <PorterSuggestion event={e} onSaved={load}/>
         {list.map(a=><View key={a.id} style={{padding:14,borderWidth:1,borderColor:colors.border,borderRadius:9,gap:6}}><Text style={ui.text}>{assignmentRoles[a.role]} · {name(a.actual_member_id||a.planned_member_id)}</Text><Text style={ui.muted}>{assignmentStatuses[a.status]} · Previsto originalmente: {name(a.planned_member_id)}</Text><Button title="Confirmar / registrar atuação" secondary disabled={busy||e.status==='cancelled'} onPress={()=>setEditor({kind:'assignment',event:e,assignment:a})}/></View>)}
         <Button title="+ Adicionar pessoa à escala" secondary disabled={busy||e.status==='cancelled'} onPress={()=>setEditor({kind:'assignment',event:e})}/>
         {history.length?<><Text style={ui.h2}>Histórico recente da escala</Text>{history.map(h=><Text key={h.id} style={[ui.muted,{fontSize:12}]}>{eventDate(h.changed_at)} {eventTime(h.changed_at)} · {name(h.member_id)} · {assignmentStatuses[h.status as keyof typeof assignmentStatuses]||h.status}{h.previous_member_id&&h.previous_member_id!==h.member_id?` (antes: ${name(h.previous_member_id)})`:''} · {h.reason||'Atualização da situação'}</Text>)}</>:null}
