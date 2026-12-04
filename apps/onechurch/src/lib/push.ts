@@ -3,10 +3,22 @@ import * as Crypto from 'expo-crypto';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
-import {Platform} from 'react-native';
+import {AppState,Platform} from 'react-native';
 import {client} from './supabase';
 const projectId=Constants.expoConfig?.extra?.eas?.projectId as string|undefined;
-export const pushAvailable=Boolean(projectId&&process.env.EXPO_PUBLIC_PUSH_ENABLED==='true');
+export const pushAvailable=Boolean(Platform.OS==='android'&&projectId&&process.env.EXPO_PUBLIC_PUSH_ENABLED==='true');
+if(pushAvailable)Notifications.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false})});
+export function listenForPush(onOpen:(congregationId:string)=>void){
+  if(!pushAvailable)return ()=>{};
+  let live=true;
+  const open=async(response:Notifications.NotificationResponse|null)=>{if(!response||!live)return;const id=response.notification.request.identifier;const branch=response.notification.request.content.data?.congregationId;if(typeof branch!=='string'||!/^[a-f0-9-]{36}$/i.test(branch))return;if(await AsyncStorage.getItem('onechurch.last-push-open')===id||!live)return;await AsyncStorage.setItem('onechurch.last-push-open',id);if(live)onOpen(branch);};
+  const sync=async()=>{try{const branches=JSON.parse(await AsyncStorage.getItem('onechurch.followed-congregations.v1')||'[]');if(Array.isArray(branches))await syncPush(branches.filter(b=>typeof b==='string'));}catch{/* Retry on the next foreground transition; never log device capabilities. */}};
+  const listener=Notifications.addNotificationResponseReceivedListener(r=>{void open(r).catch(()=>{});});
+  const tokenListener=Notifications.addPushTokenListener(()=>{void sync();});
+  const foreground=AppState.addEventListener('change',s=>{if(s==='active')void sync();});
+  void Notifications.getLastNotificationResponseAsync().then(open).catch(()=>{});void sync();
+  return ()=>{live=false;listener.remove();tokenListener.remove();foreground.remove();};
+}
 type Registration={id:string;secret:string;token:string;enabled:boolean};
 const key='onechurch.push-device.v1';
 async function read():Promise<Registration|null>{const raw=await AsyncStorage.getItem(key);return raw?JSON.parse(raw):null;}

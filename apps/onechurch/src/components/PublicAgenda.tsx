@@ -5,10 +5,12 @@ import {client,configured} from '../lib/supabase';
 import {agendaError,eventDate,eventTime,type PublicEvent} from '../lib/agenda';
 import {Button,Choice,colors,Panel,ui} from './ui';
 import {PublicNotices} from './PublicNotices';
+import {listenForPush} from '../lib/push';
 
 export function PublicAgenda({onEnter}:{onEnter:()=>void}){
   const {width}=useWindowDimensions();
   const [events,setEvents]=useState<PublicEvent[]>([]),[tab,setTab]=useState<'home'|'agenda'|'congregations'|'notices'>('home'),[branch,setBranch]=useState(''),[loading,setLoading]=useState(false),[error,setError]=useState('');
+  useEffect(()=>listenForPush(id=>{setBranch(id);setTab('agenda');}),[]);
   const refresh=useCallback(async()=>{if(!configured)return;setLoading(true);setError('');try{
     const rows:PublicEvent[]=[];let offset=0;
     while(true){const {data,error}=await client().from('public_agenda_entries').select('id,congregation_id,congregation_name,title,description,location,starts_at,ends_at,status,leader_name').gte('ends_at',new Date().toISOString()).order('starts_at').order('id').range(offset,offset+999);if(error)throw error;rows.push(...data as PublicEvent[]);if(data.length<1000)break;offset+=1000;}

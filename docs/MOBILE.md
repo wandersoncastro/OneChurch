@@ -48,6 +48,8 @@ A versão 2.0.2 (`versionCode: 3`) corrige o texto cortado nos seletores nativos
 
 A versão 2.1.0 (`versionCode: 4`) acrescenta a área pública e a agenda/escalas. O APK gerado está em `output/android/OneChurch-2.1.0.apk`; sua assinatura foi comparada com o APK estável 2.0.2 e é compatível com atualização. A versão anterior e seus arquivos web estão preservados conforme [RESTORE-2.0.2.md](RESTORE-2.0.2.md). Build e assinatura foram verificados; a navegação pública e o formulário de gestão foram conferidos no navegador, inclusive em tamanho de celular. O uso em aparelho físico continua sujeito à validação no aparelho.
 
+A versão 2.2.1 (`versionCode: 6`) conecta o projeto Expo da equipe `wcastro8s-team` ao Firebase FCM v1. Para compilar com notificações Android, use `powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 -EnablePush`, mantendo `google-services.json` validado em `tmp/firebase/`. A chave privada da conta de serviço é cadastrada somente no Expo e não entra no APK. Veja [RODIZIO-NOTIFICACOES.md](RODIZIO-NOTIFICACOES.md) para ativação no aparelho e limitações.
+
 ### Compilação em nuvem com Expo
 
 ```powershell

@@ -1,4 +1,4 @@
-# Rodízio e avisos — 2.2.0
+# Rodízio, avisos e notificações Android — 2.2.1
 
 ## Rodízio de portaria
 
@@ -16,13 +16,23 @@ Na área pública, **Avisos** permite seguir congregações neste aparelho, sem 
 
 Os avisos exibem somente dados públicos; motivos de indisponibilidade, portaria, membros e financeiro permanecem privados. A lista mostra os 200 avisos mais recentes, filtrados pelas congregações seguidas. As preferências ficam no aparelho/navegador e não são sincronizadas com uma conta.
 
-## Push com o aplicativo fechado: ativação pendente
+## Push Android: configuração 2.2.1
 
-Progresso da configuração: projeto Expo `019f2fc1-5e69-4295-b8fd-d1e9e181c8f3`, equipe `wcastro8s-team`; CLI autenticada. Projeto Firebase `onechurch-87f0c` e app Android `br.org.onechurch.app` cadastrados. A geração da credencial foi autorizada pelo usuário, mas o download no navegador integrado não forneceu um arquivo acessível. Antes de gerar outra chave, verificar as chaves dessa conta de serviço e revogar qualquer chave recém-criada que não tenha sido recuperada/usada. Ainda faltam os arquivos locais, o cadastro da credencial FCM v1 no Expo, o novo build e o teste físico; manter `EXPO_PUBLIC_PUSH_ENABLED` desativado até concluir.
+Projeto Expo `019f2fc1-5e69-4295-b8fd-d1e9e181c8f3`, equipe `wcastro8s-team`, CLI autenticada. Projeto Firebase `onechurch-87f0c`, API FCM v1 ativa e app Android `br.org.onechurch.app` cadastrados. Os arquivos fornecidos pelo usuário foram validados; a conta de serviço foi cadastrada e associada ao aplicativo no Expo para FCM v1. A chave privada fica apenas em local ignorado e no serviço Expo autorizado, nunca no app ou Git.
 
-O backend de envio está implementado com Expo Push, fila, tentativas com intervalo, bloqueio por lote, tickets, conferência de recibos após 15 minutos e desativação de dispositivos revogados. Isso não significa que o Android já esteja recebendo push: faltam as contas Expo/Firebase e a configuração FCM. O APK 2.2.0 mantém essa opção desativada e oferece avisos dentro do aplicativo.
+O backend usa Expo Push, fila, tentativas com intervalo, tickets, conferência de recibos após 15 minutos e desativação de aparelhos revogados. O APK 2.2.1 é compilado com push Android habilitado; o recebimento ainda precisa ser validado em aparelho físico. A versão 2.2.0 anterior mantém essa opção desativada. iOS continua sem push até configurar APNs; a web oferece avisos dentro do sistema.
 
-Passos assistidos para ativar, sem colar senhas ou chaves no chat:
+No Android, o usuário segue uma congregação em **Avisos**, toca em **Ativar notificações neste aparelho** e concede a permissão do sistema. Sem congregações publicadas, a administração deve publicar um compromisso real antes para permitir seguir a congregação. Somente novos avisos, criados depois da ativação, entram na fila do aparelho. Ao tocar na notificação, o app abre a agenda da congregação; ao voltar ao primeiro plano atualiza o token sem pedir permissão novamente. Revogar a permissão ou desativar no app suspende o registro no servidor na próxima sincronização.
+
+Build local com Firebase (não requer upload da chave privada ao aplicativo):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 -EnablePush
+```
+
+Esse comando valida `tmp/firebase/google-services.json`, ativa a flag pública do build e configura o plugin Google Services. Sem `-EnablePush`, o script gera um pacote sem push. A credencial de serviço enviada ao Expo não é lida pelo script de compilação.
+
+Referência para reconfigurar o ambiente, sem colar senhas ou chaves no chat:
 
 1. Criar uma conta em [Expo](https://expo.dev/signup) e entrar na ferramenta oficial com `npx eas-cli login`.
 2. Criar/vincular um projeto Expo para OneChurch e guardar seu ID em `EXPO_PUBLIC_EAS_PROJECT_ID`.
@@ -48,6 +58,6 @@ Os pontos de retorno `v2.0.2-stable` e `v2.1.0` permanecem preservados. Voltar o
 
 ## Validação da entrega
 
-Em 03/12/2026: 42 testes automatizados passaram, além do TypeScript, exportação web e compilação Android. Migrações e funções foram aplicadas no Supabase; o agendamento respondeu HTTP 200 sem dispositivos cadastrados. A checagem remota confirmou bloqueio anônimo das tabelas internas e do disparador. A aba Avisos foi conferida em produção, inclusive com largura de 390 px e sem rolagem horizontal. A gestão foi validada pelos testes de banco e compilação; falta teste de aceitação em aparelho físico e de push após configurar as contas.
+Em 03/12/2026: 42 testes automatizados passaram, além do TypeScript, exportação web e compilação Android. Migrações e funções foram aplicadas no Supabase; o agendamento respondeu HTTP 200 sem dispositivos cadastrados. A checagem remota confirmou bloqueio anônimo das tabelas internas e do disparador. A aba Avisos foi conferida em produção, inclusive com largura de 390 px e sem rolagem horizontal. A gestão foi validada pelos testes de banco e compilação; falta teste de aceitação em aparelho físico. Na 2.2.1, quatro testes adicionais validam consentimento, revogação, abertura da notificação e bloqueio de push no iOS ainda sem APNs.
 
 APK: `output/android/OneChurch-2.2.0.apk`, versão 2.2.0, código 5, pacote `br.org.onechurch.app`, 72.444.794 bytes. SHA-256: `443751326f6baf0c82772b4df25070ecc595623fbd041ce89351d4503d8cbfc5`. A assinatura foi validada e é a mesma do APK 2.1.0, permitindo atualização sem desinstalação.

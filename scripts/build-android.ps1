@@ -1,6 +1,16 @@
+param([switch]$EnablePush)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path $PSScriptRoot -Parent
 $app = Join-Path $workspace 'apps/onechurch'
+$env:EXPO_PUBLIC_PUSH_ENABLED='false'
+if ($EnablePush) {
+  $firebaseConfig=Join-Path $workspace 'tmp/firebase/google-services.json'
+  if (-not (Test-Path -LiteralPath $firebaseConfig)) { throw 'Missing tmp/firebase/google-services.json.' }
+  $firebaseData=Get-Content -LiteralPath $firebaseConfig -Raw | ConvertFrom-Json
+  if ($firebaseData.project_info.project_id -ne 'onechurch-87f0c' -or -not ($firebaseData.client | Where-Object { $_.client_info.android_client_info.package_name -eq 'br.org.onechurch.app' })) { throw 'Firebase project or Android package mismatch.' }
+  $env:GOOGLE_SERVICES_FILE=$firebaseConfig
+  $env:EXPO_PUBLIC_PUSH_ENABLED='true'
+} else { Remove-Item Env:GOOGLE_SERVICES_FILE -ErrorAction SilentlyContinue }
 if (-not $env:JAVA_HOME) {
   $studioJdk = 'C:/Program Files/Android/Android Studio/jbr'
   if (Test-Path "$studioJdk/bin/java.exe") { $env:JAVA_HOME = $studioJdk }
