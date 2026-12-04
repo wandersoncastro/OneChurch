@@ -18,6 +18,8 @@ Os avisos exibem somente dados públicos; motivos de indisponibilidade, portaria
 
 ## Push com o aplicativo fechado: ativação pendente
 
+Progresso da configuração: projeto Expo `019f2fc1-5e69-4295-b8fd-d1e9e181c8f3`, equipe `wcastro8s-team`; CLI autenticada. Projeto Firebase `onechurch-87f0c` e app Android `br.org.onechurch.app` cadastrados. A geração da credencial foi autorizada pelo usuário, mas o download no navegador integrado não forneceu um arquivo acessível. Antes de gerar outra chave, verificar as chaves dessa conta de serviço e revogar qualquer chave recém-criada que não tenha sido recuperada/usada. Ainda faltam os arquivos locais, o cadastro da credencial FCM v1 no Expo, o novo build e o teste físico; manter `EXPO_PUBLIC_PUSH_ENABLED` desativado até concluir.
+
 O backend de envio está implementado com Expo Push, fila, tentativas com intervalo, bloqueio por lote, tickets, conferência de recibos após 15 minutos e desativação de dispositivos revogados. Isso não significa que o Android já esteja recebendo push: faltam as contas Expo/Firebase e a configuração FCM. O APK 2.2.0 mantém essa opção desativada e oferece avisos dentro do aplicativo.
 
 Passos assistidos para ativar, sem colar senhas ou chaves no chat:
