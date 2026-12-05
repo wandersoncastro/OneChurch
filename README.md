@@ -12,6 +12,8 @@ O [plano de evolução](docs/plans/EVOLUCAO.md) acompanha o documento fornecido 
 
 A versão **2.3.0** acrescenta funções ministeriais com histórico datado, departamentos gerais e locais, liderança e acessos vinculados às responsabilidades. Consulte [Funções, departamentos e acessos](docs/FUNCOES-DEPARTAMENTOS.md). Dirigentes consultam o financeiro local; tesoureiros de departamento acessam somente seu departamento. A versão anterior está preservada em `v2.2.1`.
 
+A versão **2.4.0** inclui [projetos de arrecadação e carnês](docs/PROJETOS-DEPARTAMENTOS.md), integrados ao caixa de cada departamento, com ofertas avulsas, despesas e pagamentos parciais. A versão 2.3.0 continua preservada na tag `v2.3.0`.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:

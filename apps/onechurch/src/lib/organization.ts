@@ -12,3 +12,6 @@ export const orgError=(e:unknown)=>String((e as {message?:string})?.message||'NÃ
 export const validOn=(r:{starts_on:string;ends_on:string|null;voided_at:string|null},date:string)=>!r.voided_at&&r.starts_on<=date&&(!r.ends_on||r.ends_on>=date);
 export const dateLabel=(date:string)=>date.slice(0,10).split('-').reverse().join('/');
 export const csvRows=(rows:unknown[][])=>'\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,match=>"'"+match).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+export const projectTypes={lanches:'Venda de lanches',bazar:'Bazar',sorteio:'Sorteio',carne:'CarnÃª',outro:'Outro'};
+export type DepartmentProject={id:string;department_id:string;name:string;type:keyof typeof projectTypes;description:string;event_id:string|null;goal_cents:number|null;starts_on:string;ends_on:string|null;status:'planejado'|'ativo'|'concluido'|'cancelado'};
+export type ProjectTotal={project_id:string;income:number;expenses:number;net:number};
