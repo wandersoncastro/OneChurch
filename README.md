@@ -10,6 +10,8 @@ A versão anterior está preservada na tag **`v2.0.2-stable`**. O guia [RESTORE-
 
 O [plano de evolução](docs/plans/EVOLUCAO.md) acompanha o documento fornecido pelo usuário. A primeira etapa acrescenta a agenda pública sem login, mantendo a gestão em **Entrar / Gestão**. A nova gestão de agenda e escalas está disponível ao Administrador; os demais perfis conservam os acessos anteriores.
 
+A versão **2.3.0** acrescenta funções ministeriais com histórico datado, departamentos gerais e locais, liderança e acessos vinculados às responsabilidades. Consulte [Funções, departamentos e acessos](docs/FUNCOES-DEPARTAMENTOS.md). Dirigentes consultam o financeiro local; tesoureiros de departamento acessam somente seu departamento. A versão anterior está preservada em `v2.2.1`.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:

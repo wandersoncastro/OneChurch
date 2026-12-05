@@ -10,5 +10,5 @@ export function parseCents(raw: string) {
 }
 export function csv(entries: Entry[],names: Map<string,string>) {
   const escape=(value: unknown)=>{let text=String(value??'');if(/^[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
-  return '\uFEFF'+[['Número','Data','Tipo','Congregação','Membro','Descrição','Valor (R$)','Situação'],...entries.map(e=>[e.receipt_number,e.date,e.kind,names.get(e.congregation_id),names.get(e.member_id||''),e.description,(e.amount_cents/100).toFixed(2).replace('.',','),e.voided_at?'Estornado':'Válido'])].map(row=>row.map(escape).join(';')).join('\r\n');
+  return '\uFEFF'+[['Número','Data','Tipo','Congregação','Departamento','Membro','Descrição','Valor (R$)','Situação'],...entries.map(e=>[e.receipt_number,e.date,e.kind,names.get(e.congregation_id),names.get(e.department_id||''),names.get(e.member_id||''),e.description,(e.amount_cents/100).toFixed(2).replace('.',','),e.voided_at?'Estornado':'Válido'])].map(row=>row.map(escape).join(';')).join('\r\n');
 }

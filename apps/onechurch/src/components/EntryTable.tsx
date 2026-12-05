@@ -5,10 +5,10 @@ import { money } from '../lib/finance';
 import { Badge, Button, colors, ui } from './ui';
 import { DataTable } from './DataTable';
 
-export function EntryTable({entries,members,congregations,expenseTypes=[],onReceipt,onVoid}:{entries:Entry[];members:Member[];congregations:Congregation[];expenseTypes?:ExpenseType[];onReceipt?:(id:string)=>void;onVoid?:(entry:Entry)=>void}){
+export function EntryTable({entries,members,congregations,expenseTypes=[],departments=[],onReceipt,onVoid}:{entries:Entry[];members:Member[];congregations:Congregation[];expenseTypes?:ExpenseType[];departments?:{id:string;name:string}[];onReceipt?:(id:string)=>void;onVoid?:(entry:Entry)=>void}){
   const actions=Boolean(onReceipt||onVoid),methods:Record<string,string>={pix:'Pix',dinheiro:'Dinheiro',transferencia:'Transferência',cartao:'Cartão',outro:'Outro'};
   return <DataTable columns={[{title:'Descrição / membro',flex:1.7},{title:'Congregação'},{title:'Tipo'},{title:'Data'},{title:'Valor',right:true},...(actions?[{title:'Ações',flex:1.5}]:[])]} empty="Nenhum lançamento neste período. Comece registrando um dízimo, oferta ou despesa." rows={entries.map(e=>({id:e.id,cells:[
-    <View><Text style={[ui.text,{fontSize:14,fontWeight:'600'}]}>{members.find(m=>m.id===e.member_id)?.name||e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||(e.kind==='oferta'?'Oferta sem identificação':'Dízimo')}</Text><Text style={[ui.muted,{fontSize:12,marginTop:5}]}>{e.voided_at?'Estornado: '+e.void_reason:e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||methods[e.method]||e.method}</Text></View>,
+    <View><Text style={[ui.text,{fontSize:14,fontWeight:'600'}]}>{members.find(m=>m.id===e.member_id)?.name||e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||(e.kind==='oferta'?'Oferta sem identificação':'Dízimo')}</Text><Text style={[ui.muted,{fontSize:12,marginTop:5}]}>{e.voided_at?'Estornado: '+e.void_reason:e.description||expenseTypes.find(t=>t.id===e.expense_type_id)?.name||methods[e.method]||e.method}</Text>{e.department_id?<Text style={[ui.muted,{fontSize:12}]}>Departamento: {departments.find(d=>d.id===e.department_id)?.name||'Departamento vinculado'}</Text>:null}</View>,
     congregations.find(c=>c.id===e.congregation_id)?.name||'—',
     <Badge>{e.voided_at?'Estornado':e.kind==='dizimo'?'Dízimo':e.kind==='oferta'?'Oferta':'Despesa'}</Badge>,
     e.date.split('-').reverse().join('/'),

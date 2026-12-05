@@ -1,0 +1,14 @@
+export const ministries={membro:'Membro',auxiliar:'Auxiliar',diacono:'Diácono',presbitero:'Presbítero',evangelista:'Evangelista',pastor:'Pastor'};
+export const leadershipRoles={presidente:'Presidente',vice_1:'1º vice-presidente',vice_2:'2º vice-presidente',vice_3:'3º vice-presidente',coordenador:'Coordenador',secretario:'Secretário',tesoureiro:'Tesoureiro',dirigente:'Dirigente'};
+export type Ministry=keyof typeof ministries;
+export type MinistryChange={id:string;member_id:string;ministry:Ministry;effective_date:string;reason:string;recorded_at:string;voided_at:string|null;void_reason:string};
+export type Department={id:string;name:string;congregation_id:string|null;parent_id:string|null;description:string;active:boolean;can_manage?:boolean;can_finance?:boolean;can_post_finance?:boolean};
+export type DepartmentMembership={id:string;department_id:string;member_id:string;starts_on:string;ends_on:string|null;voided_at:string|null;void_reason:string};
+export type LeadershipTerm={id:string;scope:'church'|'congregation'|'department';congregation_id:string|null;department_id:string|null;member_id:string;role:keyof typeof leadershipRoles;starts_on:string;ends_on:string|null;voided_at:string|null;void_reason:string};
+export type OrgPerson={id:string;name:string;congregation_id:string;position:string;active:boolean};
+export type OrgDirectory={departments:Department[];people:OrgPerson[];memberships:DepartmentMembership[];terms:LeadershipTerm[];congregations:{id:string;name:string}[]};
+export const emptyDirectory:OrgDirectory={departments:[],people:[],memberships:[],terms:[],congregations:[]};
+export const orgError=(e:unknown)=>String((e as {message?:string})?.message||'Não foi possível concluir a operação.');
+export const validOn=(r:{starts_on:string;ends_on:string|null;voided_at:string|null},date:string)=>!r.voided_at&&r.starts_on<=date&&(!r.ends_on||r.ends_on>=date);
+export const dateLabel=(date:string)=>date.slice(0,10).split('-').reverse().join('/');
+export const csvRows=(rows:unknown[][])=>'\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,match=>"'"+match).replace(/"/g,'""')+'"').join(';')).join('\r\n');
