@@ -14,6 +14,8 @@ A versão **2.3.0** acrescenta funções ministeriais com histórico datado, dep
 
 A versão **2.4.0** inclui [projetos de arrecadação e carnês](docs/PROJETOS-DEPARTAMENTOS.md), integrados ao caixa de cada departamento, com ofertas avulsas, despesas e pagamentos parciais. A versão 2.3.0 continua preservada na tag `v2.3.0`.
 
+A versão **2.5.0** acrescenta [atas de cultos](docs/ATAS-CULTOS.md), com membros e convidados, hinos da Harpa, leituras e pregações, demais participações, histórico e impressão A4. A versão 2.4.0 segue preservada.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:

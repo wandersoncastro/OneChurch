@@ -9,7 +9,7 @@ const settings=await fetch(url+'/auth/v1/settings',{headers});
 assert.equal(settings.status,200,'Supabase Auth deve responder à chave pública.');
 assert.equal((await settings.json()).disable_signup,true,'Cadastro público precisa estar desabilitado.');
 console.log('PASS · Supabase Auth ativo; cadastro público desabilitado');
-for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit','church_events','event_assignments','event_assignment_history','porter_team','member_unavailability','push_devices','push_subscriptions','push_deliveries','member_ministry_history','departments','department_memberships','leadership_terms','profile_responsibilities','department_projects','project_pledges','project_installments']){
+for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit','church_events','event_assignments','event_assignment_history','porter_team','member_unavailability','push_devices','push_subscriptions','push_deliveries','member_ministry_history','departments','department_memberships','leadership_terms','profile_responsibilities','department_projects','project_pledges','project_installments','service_minutes','service_minutes_history']){
   const response=await fetch(url+'/rest/v1/'+table+'?select=*',{headers});
   assert([401,403].includes(response.status),`${table}: acesso anônimo inesperado (${response.status}).`);
   console.log('PASS · '+table+' bloqueia leitura anônima');

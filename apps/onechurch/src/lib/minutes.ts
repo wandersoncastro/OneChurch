@@ -1,0 +1,6 @@
+export const participationTypes={harpa:'Hino da Harpa',louvor:'Outro hino / louvor',leitura:'Leitura da Palavra',pregacao:'Pregação',ofertas:'Recolhimento das ofertas',fala:'Fala / saudação',oracao:'Oração',testemunho:'Testemunho',avisos:'Avisos',outro:'Outra participação'};
+export type Participation={id:string;kind:keyof typeof participationTypes;member_id:string|null;name:string;harp_number:string;title:string;book:string;chapter:string;verses:string;time:string;notes:string};
+export type ServiceMinute={event_id:string;context?:{title:string;starts_at:string;ends_at:string;location:string;congregation_name:string};version:number;status:'rascunho'|'finalizada';notes:string;items:Participation[];updated_at:string;finalized_at:string|null};
+export type MinuteEvent={id:string;congregation_id:string;title:string;starts_at:string;ends_at:string;location:string;status:string;minutes_status:string|null};
+export type MinuteHistory={id:string;version:number;status:string;notes:string;items:Participation[];actor_name:string;reason:string;recorded_at:string};
+export function participationDetails(item:Participation){return [item.harp_number?`Harpa nº ${item.harp_number}`:'',item.title,item.book+(item.chapter?' '+item.chapter:'')+(item.verses?':'+item.verses:''),item.notes].filter(Boolean).join(' · ');}
