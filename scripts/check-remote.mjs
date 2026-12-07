@@ -9,7 +9,7 @@ const settings=await fetch(url+'/auth/v1/settings',{headers});
 assert.equal(settings.status,200,'Supabase Auth deve responder à chave pública.');
 assert.equal((await settings.json()).disable_signup,true,'Cadastro público precisa estar desabilitado.');
 console.log('PASS · Supabase Auth ativo; cadastro público desabilitado');
-for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit','church_events','event_assignments','event_assignment_history','porter_team','member_unavailability','push_devices','push_subscriptions','push_deliveries','member_ministry_history','departments','department_memberships','leadership_terms','profile_responsibilities','department_projects','project_pledges','project_installments','service_minutes','service_minutes_history']){
+for(const table of ['congregations','profiles','members','expense_types','entries','receipts','document_settings','audit','church_events','event_assignments','event_assignment_history','porter_team','member_unavailability','push_devices','push_subscriptions','push_deliveries','member_ministry_history','departments','department_memberships','leadership_terms','profile_responsibilities','department_projects','project_pledges','project_installments','service_minutes','service_minutes_history','accounting_periods','accounting_period_history']){
   const response=await fetch(url+'/rest/v1/'+table+'?select=*',{headers});
   assert([401,403].includes(response.status),`${table}: acesso anônimo inesperado (${response.status}).`);
   console.log('PASS · '+table+' bloqueia leitura anônima');
@@ -51,3 +51,7 @@ console.log('PASS · aplicação e bundle web disponíveis com o projeto Supabas
 const opportunities=await fetch(url+'/rest/v1/rpc/participation_report',{method:'POST',headers,body:JSON.stringify({p_from:'2026-01-01',p_to:'2026-12-07'})});
 assert([401,403].includes(opportunities.status),'Oportunidades devem exigir sessão.');
 console.log('PASS · relatório de oportunidades exige autenticação');
+
+const accounting=await fetch(url+'/rest/v1/rpc/accounting_overview',{method:'POST',headers,body:'{}'});
+assert([401,403].includes(accounting.status),'Competências devem exigir sessão.');
+console.log('PASS · competências mensais exigem autenticação');

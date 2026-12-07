@@ -18,6 +18,8 @@ A versão **2.5.0** acrescenta [atas de cultos](docs/ATAS-CULTOS.md), com membro
 
 A versão **2.6.0** acrescenta o [relatório de oportunidades e rodízio](docs/RELATORIO-OPORTUNIDADES.md): última participação, dias sem oportunidade e contagem por período, tipo e congregação.
 
+A versão **2.7.0** acrescenta [abertura e fechamento mensal](docs/COMPETENCIAS-MENSAIS.md), com competência global da igreja, saldo acumulado positivo ou negativo e reabertura do último mês fechado. Somente o administrador inicia e opera o controle.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:

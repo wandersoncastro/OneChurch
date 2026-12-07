@@ -55,7 +55,7 @@ test('Supabase migrations: real PostgreSQL policies and financial RPCs',async t=
       await identity(ids.treasurer);await assert.rejects(()=>create('dizimo',100,null));await assert.rejects(()=>create('despesa',100,null,null));await assert.rejects(()=>create('dizimo',-1));await assert.rejects(()=>create('oferta',100,null,null,headquarters));
       entryId=(await create('dizimo',10001)).rows[0].id;await create('oferta',2099,null);await create('despesa',3000,null,ids.expense);
       const summary=(await rpc('select public.financial_report($1,$2,null) report',['2026-12-01','2026-12-31'])).rows[0].report;
-      assert.deepEqual(summary.total,{gross:12100,expenses:3000,net:9100,tithes:10001,offerings:2099});
+      assert.deepEqual(summary.total,{gross:12100,expenses:3000,net:9100,tithes:10001,offerings:2099,opening_balance:0,closing_balance:9100});
     });
     await t.test('receipt binds the real author and retains the original signature',async()=>{
       await identity(ids.treasurer);await assert.rejects(()=>rpc('select public.issue_receipt($1)',[entryId]));
