@@ -8,8 +8,13 @@ import {eventDate,eventTime,agendaError} from '../lib/agenda';
 import {participationTypes,participationDetails,type Participation,type ServiceMinute,type MinuteEvent,type MinuteHistory} from '../lib/minutes';
 import {printMinutes} from '../lib/minutes-export';
 import {Button,Choice,Editor,Field,Panel,ui} from './ui';
+import {ParticipationReport} from './ParticipationReport';
 
-export function ServiceMinutes({members,congregations,initialEvent='',initialDate=''}:{initialDate?:string;members:Member[];congregations:Congregation[];initialEvent?:string}){
+export function ServiceMinutes(props:{members:Member[];congregations:Congregation[];initialEvent?:string;initialDate?:string}){
+ const [view,setView]=useState('register');
+ return <><View style={[ui.row,{marginBottom:18}]}><Button title="Registrar atas" secondary={view!=='register'} onPress={()=>setView('register')}/><Button title="Oportunidades e rodízio" secondary={view!=='report'} onPress={()=>setView('report')}/></View><View style={{display:view==='register'?'flex':'none'}}><MinutesRegister {...props}/></View>{view==='report'?<ParticipationReport congregations={props.congregations}/>:null}</>;
+}
+function MinutesRegister({members,congregations,initialEvent='',initialDate=''}:{initialDate?:string;members:Member[];congregations:Congregation[];initialEvent?:string}){
  const [from,setFrom]=useState(initialDate||today().slice(0,7)+'-01'),[to,setTo]=useState(initialDate||today()),[events,setEvents]=useState<MinuteEvent[]>([]),[selected,setSelected]=useState(initialEvent),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState(false);
  async function load(){setBusy(true);setError('');try{const rows:MinuteEvent[]=[];for(let offset=0;;offset+=1000){const r=await client().rpc('minutes_events',{p_from:from,p_to:to}).range(offset,offset+999);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<1000)break;}setEvents(rows);if(!selected)setSelected(rows[0]?.id||'');}catch(e){setError(agendaError(e));}finally{setBusy(false);}}
  useEffect(()=>{void load();},[]);

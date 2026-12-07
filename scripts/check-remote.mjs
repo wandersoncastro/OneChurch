@@ -47,3 +47,7 @@ for(const token of source.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-
   assert.notEqual(payload.role,'service_role','Um JWT administrativo não deve estar no frontend.');
 }
 console.log('PASS · aplicação e bundle web disponíveis com o projeto Supabase correto');
+
+const opportunities=await fetch(url+'/rest/v1/rpc/participation_report',{method:'POST',headers,body:JSON.stringify({p_from:'2026-01-01',p_to:'2026-12-07'})});
+assert([401,403].includes(opportunities.status),'Oportunidades devem exigir sessão.');
+console.log('PASS · relatório de oportunidades exige autenticação');

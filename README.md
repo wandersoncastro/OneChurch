@@ -16,6 +16,8 @@ A versão **2.4.0** inclui [projetos de arrecadação e carnês](docs/PROJETOS-D
 
 A versão **2.5.0** acrescenta [atas de cultos](docs/ATAS-CULTOS.md), com membros e convidados, hinos da Harpa, leituras e pregações, demais participações, histórico e impressão A4. A versão 2.4.0 segue preservada.
 
+A versão **2.6.0** acrescenta o [relatório de oportunidades e rodízio](docs/RELATORIO-OPORTUNIDADES.md): última participação, dias sem oportunidade e contagem por período, tipo e congregação.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:
