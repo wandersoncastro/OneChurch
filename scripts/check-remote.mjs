@@ -55,3 +55,7 @@ console.log('PASS · relatório de oportunidades exige autenticação');
 const accounting=await fetch(url+'/rest/v1/rpc/accounting_overview',{method:'POST',headers,body:'{}'});
 assert([401,403].includes(accounting.status),'Competências devem exigir sessão.');
 console.log('PASS · competências mensais exigem autenticação');
+
+const closingAlert=await fetch(url+'/rest/v1/rpc/accounting_closing_alert',{method:'POST',headers,body:'{}'});
+assert([401,403].includes(closingAlert.status),'Alerta mensal deve exigir sessão.');
+console.log('PASS · alerta de fechamento exige autenticação');

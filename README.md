@@ -20,6 +20,8 @@ A versão **2.6.0** acrescenta o [relatório de oportunidades e rodízio](docs/R
 
 A versão **2.7.0** acrescenta [abertura e fechamento mensal](docs/COMPETENCIAS-MENSAIS.md), com competência global da igreja, saldo acumulado positivo ou negativo e reabertura do último mês fechado. Somente o administrador inicia e opera o controle.
 
+A versão **2.8.0** inclui [alertas para fechamento mensal](docs/ALERTAS-FECHAMENTO.md), com aviso na gestão e lembrete local opcional no celular no primeiro sábado, às 9h de Brasília.
+
 ## Começar
 
 Requer Node.js 24 e npm. Na raiz deste repositório:
