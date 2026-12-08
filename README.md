@@ -101,6 +101,8 @@ O resultado fica em `migration-data`, também ignorado. A importação exige map
 
 O repositório local usa a branch `codex/expo-supabase`; o código foi enviado para ela e para `main` em `wandersoncastro/OneChurch`. Bancos, arquivos de ambiente, credenciais de ferramentas, exportações, dependências e binários ficam fora do Git. A Vercel publica a branch `main`.
 
+Permissões locais para cadastrar, editar e excluir membros: [orientações da versão 2.9.1](docs/PERMISSOES-MEMBROS.md).
+
 ## Estrutura
 
 Comprovantes opcionais de despesas, formatos e regras de competência: [orientações da versão 2.9.0](docs/COMPROVANTES-DESPESAS.md).

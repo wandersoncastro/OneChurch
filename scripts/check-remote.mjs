@@ -59,3 +59,7 @@ console.log('PASS · competências mensais exigem autenticação');
 const closingAlert=await fetch(url+'/rest/v1/rpc/accounting_closing_alert',{method:'POST',headers,body:'{}'});
 assert([401,403].includes(closingAlert.status),'Alerta mensal deve exigir sessão.');
 console.log('PASS · alerta de fechamento exige autenticação');
+
+const memberDelete=await fetch(url+'/rest/v1/rpc/delete_member',{method:'POST',headers,body:JSON.stringify({p_member:'00000000-0000-4000-8000-000000000000'})});
+assert([401,403].includes(memberDelete.status),'Member deletion must require authentication.');
+console.log('PASS - member deletion requires authentication');
