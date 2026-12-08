@@ -103,6 +103,8 @@ O repositório local usa a branch `codex/expo-supabase`; o código foi enviado p
 
 ## Estrutura
 
+Comprovantes opcionais de despesas, formatos e regras de competência: [orientações da versão 2.9.0](docs/COMPROVANTES-DESPESAS.md).
+
 ```text
 apps/onechurch/       Aplicativo universal Expo / React Native
 supabase/migrations/ Schema, RLS, financeiro, assinaturas e Storage
