@@ -4,7 +4,7 @@ import type { Entry } from '../types';
 import { money } from '../lib/finance';
 import { colors, Panel, ui } from './ui';
 
-export function FinancialChart({entries}:{entries:Entry[]}){
+export function FinancialChart({entries,trend}:{entries:Entry[];trend?:{month:string;gross:number;expenses:number}[]}){
   const months=new Map<string,{gross:number;expenses:number}>();
   for(const e of entries){
     if(e.voided_at)continue;
@@ -12,7 +12,7 @@ export function FinancialChart({entries}:{entries:Entry[]}){
     row[e.kind==='despesa'?'expenses':'gross']+=e.amount_cents;
     months.set(month,row);
   }
-  const rows=[...months].sort(([a],[b])=>a.localeCompare(b));
+  const rows: [string,{gross:number;expenses:number}][]=trend?trend.map(t=>[t.month,t]):[...months].sort(([a],[b])=>a.localeCompare(b));
   const max=Math.max(1,...rows.flatMap(([,r])=>[r.gross,r.expenses]));
   return <Panel title="Movimentação financeira">
     <View style={[ui.row,{justifyContent:'flex-end'}]}><Text style={[ui.muted,{color:'#ce8329'}]}>■ Entradas</Text><Text style={ui.muted}>■ Despesas</Text></View>

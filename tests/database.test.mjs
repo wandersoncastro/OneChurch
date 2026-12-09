@@ -60,7 +60,7 @@ test('Supabase migrations: real PostgreSQL policies and financial RPCs',async t=
     await t.test('receipt binds the real author and retains the original signature',async()=>{
       await identity(ids.treasurer);await assert.rejects(()=>rpc('select public.issue_receipt($1)',[entryId]));
       const path=`users/${ids.treasurer}/signature-original.png`;await rpc('select public.set_my_signature($1)',[path]);
-      const first=(await rpc('select public.issue_receipt($1) receipt',[entryId])).rows[0].receipt;assert.equal(first.signature_path,path);assert.equal(first.treasurer_name,'tesoureiro');
+      const first=(await rpc('select public.issue_receipt($1) receipt',[entryId])).rows[0].receipt;assert.equal(first.signature_path,path);assert.equal(first.treasurer_name,'TESOUREIRO');
       await rpc('select public.set_my_signature($1)',[`users/${ids.treasurer}/signature-new.png`]);
       assert.deepEqual((await rpc('select public.issue_receipt($1) receipt',[entryId])).rows[0].receipt,first);
       await assert.rejects(()=>rpc("update public.receipts set snapshot='{}'"));

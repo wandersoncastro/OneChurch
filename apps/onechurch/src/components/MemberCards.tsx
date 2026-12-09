@@ -1,3 +1,6 @@
+import {usePage,useDebounced,fetchPage} from '../lib/pagination';
+import {PageControls} from './Pagination';
+import {MemberChoice} from './MemberChoice';
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import type { Congregation, Member, Settings } from '../types';
@@ -85,26 +88,29 @@ function CardPreview({member,settings,onRetry,onPrepared,documentKey}:{member:Me
 }
 
 export function MemberCards({members,congregations,settings,selected,onSelect,onManage}:{members:Member[];congregations:Congregation[];settings:Settings;selected:Member|null;onSelect:(member:Member)=>void;onManage:()=>void}){
-  const active=members.filter(m=>m.active);
-  const [ids,setIds]=useState<string[]>(()=>[selected?.id||active[0]?.id||''].filter(Boolean));
+
+  const [ids,setIds]=useState<string[]>(()=>[selected?.id||''].filter(Boolean));
   const [revision,setRevision]=useState(0),[documents,setDocuments]=useState<Record<string,CardExport>>({}),[sheet,setSheet]=useState<CardExport|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[search,setSearch]=useState('');
-  useEffect(()=>{if(selected?.id)setIds([selected.id]);},[selected?.id]);
+  const list=usePage<Member>('members',{active:true,search:useDebounced(search)});
+  const [chosenMembers,setChosenMembers]=useState<Record<string,Member>>(()=>selected?{[selected.id]:selected}:{});
+  const active=list.rows;
+  useEffect(()=>{if(selected?.id){setChosenMembers(p=>({...p,[selected.id]:selected}));setIds([selected.id]);}},[selected?.id]);
   const remember=useCallback((key:string,card:CardExport)=>setDocuments(previous=>({...previous,[key]:card})),[]);
-  const chosen=ids.map(id=>active.find(m=>m.id===id)).filter((m):m is Member=>Boolean(m));
+  const chosen=ids.map(id=>chosenMembers[id]).filter((m):m is Member=>Boolean(m));
   const keyFor=(m:Member)=>JSON.stringify([m,settings,revision]);
   const keys=chosen.map(keyFor),key=JSON.stringify(keys);
   const ready=keys.length>0&&keys.every(k=>documents[k]);
+  useEffect(()=>{setDocuments(previous=>Object.fromEntries(keys.filter(k=>previous[k]).map(k=>[k,previous[k]!])));},[key]);
   useEffect(()=>{setSheet(null);if(!ready)return;let live=true;const cards=keys.map(k=>documents[k]!);buildCardsPdf(cards).then(pdf=>{if(live)setSheet({front:cards[0]!.front,back:cards[0]!.back,cards,pdf,filename:'carteirinhas-a4.pdf'});}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[key,ready,documents]);
   async function exportSheet(print:boolean){if(!sheet)return;setBusy(true);setError('');try{if(print)await printCard(sheet);else await saveCardPdf(sheet);}catch(e){setError(e instanceof Error?e.message:'Não foi possível gerar a folha A4.');}finally{setBusy(false);}}
-  function toggle(member:Member){setError('');if(ids.includes(member.id)){setIds(ids.filter(id=>id!==member.id));return;}if(chosen.length>=5){setError('Você pode selecionar até 5 membros por folha A4.');return;}setIds([...chosen.map(m=>m.id),member.id]);}
-  if(!active.length)return <Panel title="Carteirinhas de membro"><Text style={ui.empty}>Cadastre um membro ativo para gerar sua carteirinha.</Text><Button title="Abrir cadastro de membros" secondary onPress={onManage}/></Panel>;
+  function toggle(member:Member){setError('');if(ids.includes(member.id)){setIds(ids.filter(id=>id!==member.id));setChosenMembers(p=>Object.fromEntries(Object.entries(p).filter(([id])=>id!==member.id)));return;}if(chosen.length>=5){setError('Você pode selecionar até 5 membros por folha A4.');return;}setChosenMembers(p=>({...p,[member.id]:member}));setIds([...chosen.map(m=>m.id),member.id]);}
   return <>
     <Panel title="Selecionar membros para impressão">
       <Text style={ui.muted}>Marque até 5 membros. Cada carteirinha ocupa uma linha da folha A4, com frente e verso unidos para dobrar.</Text>
       <Field label="Buscar membro para impressão" value={search} onChangeText={setSearch} placeholder="Digite o nome do membro…"/>
-      {active.filter(m=>m.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(m=><Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(m.id)}} onPress={()=>toggle(m)} style={[ui.row,{padding:12,borderWidth:1,borderColor:ids.includes(m.id)?colors.orange:colors.border,borderRadius:8}]}><Text style={{fontSize:22,color:colors.orange}}>{ids.includes(m.id)?'☑':'☐'}</Text><View style={{flex:1}}><Text style={ui.text}>{m.name}</Text><Text style={ui.muted}>{congregations.find(c=>c.id===m.congregation_id)?.name}</Text></View></Pressable>)}
-      <Text style={ui.text}>{chosen.length} de 5 membros selecionados</Text>
-      <View style={ui.row}><Button title="Imprimir folha A4" disabled={!sheet||busy} onPress={()=>exportSheet(true)}/><Button title="Salvar folha A4 em PDF" secondary disabled={!sheet||busy} onPress={()=>exportSheet(false)}/><Button title="Limpar seleção" secondary onPress={()=>setIds([])}/></View>
+      {active.map(m=><Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(m.id)}} onPress={()=>toggle(m)} style={[ui.row,{padding:12,borderWidth:1,borderColor:ids.includes(m.id)?colors.orange:colors.border,borderRadius:8}]}><Text style={{fontSize:22,color:colors.orange}}>{ids.includes(m.id)?'☑':'☐'}</Text><View style={{flex:1}}><Text style={ui.text}>{m.name}</Text><Text style={ui.muted}>{congregations.find(c=>c.id===m.congregation_id)?.name}</Text></View></Pressable>)}
+      <PageControls data={list}/><Text style={ui.text}>{chosen.length} de 5 membros selecionados</Text>
+      <View style={ui.row}><Button title="Imprimir folha A4" disabled={!sheet||busy} onPress={()=>exportSheet(true)}/><Button title="Salvar folha A4 em PDF" secondary disabled={!sheet||busy} onPress={()=>exportSheet(false)}/><Button title="Limpar seleção" secondary onPress={()=>{setIds([]);setChosenMembers({});setDocuments({});}}/></View>
       {chosen.length&&!sheet&&!error?<Text style={ui.muted}>Preparando folha A4…</Text>:null}
       {error?<Text accessibilityRole="alert" style={ui.error}>{error}</Text>:null}
     </Panel>

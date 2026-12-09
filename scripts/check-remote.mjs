@@ -63,3 +63,13 @@ console.log('PASS · alerta de fechamento exige autenticação');
 const memberDelete=await fetch(url+'/rest/v1/rpc/delete_member',{method:'POST',headers,body:JSON.stringify({p_member:'00000000-0000-4000-8000-000000000000'})});
 assert([401,403].includes(memberDelete.status),'Member deletion must require authentication.');
 console.log('PASS - member deletion requires authentication');
+
+for(const kind of ['members','entries','audit','member_options']){
+  const r=await fetch(url+'/rest/v1/rpc/list_page',{method:'POST',headers,body:JSON.stringify({p_kind:kind,p_limit:25})});
+  assert([401,403].includes(r.status),'Private page must require a session: '+kind);
+}
+for(const kind of ['public_events','public_congregations','public_notices']){
+  const r=await fetch(url+'/rest/v1/rpc/list_page',{method:'POST',headers,body:JSON.stringify({p_kind:kind,p_limit:25})});
+  assert.equal(r.status,200,'Public page: '+kind);const page=await r.json();assert(Array.isArray(page.rows)&&page.rows.length<=25&&typeof page.total==='number');
+}
+console.log('PASS - paginated projections restrict private data and bound public pages');

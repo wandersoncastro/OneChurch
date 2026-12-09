@@ -70,11 +70,11 @@ test('agenda: publication, privacy, recurrence and assignment history',async t=>
     });
     await t.test('substitution preserves the original assignment and updates optional public name',async()=>{
       await identity(ids.admin);await rpc('select public.save_church_event($1,$2)',[event,{...data,weeks:1,show_leader:true}]);
-      assert.equal((await rpc('select leader_name from public.public_agenda_entries')).rows[0].leader_name,'Dirigente Original');
+      assert.equal((await rpc('select leader_name from public.public_agenda_entries')).rows[0].leader_name,'DIRIGENTE ORIGINAL');
       await assert.rejects(()=>rpc("select public.update_event_assignment($1,'confirmed',$2,'')",[assignment,replacement]),/motivo/);
       await rpc("select public.update_event_assignment($1,'confirmed',$2,'Substituição combinada')",[assignment,replacement]);
       const record=(await rpc('select * from public.event_assignments where id=$1',[assignment])).rows[0];assert.equal(record.planned_member_id,member);assert.equal(record.actual_member_id,replacement);
-      assert.equal((await rpc('select leader_name from public.public_agenda_entries')).rows[0].leader_name,'Quem Efetivamente Atuou');
+      assert.equal((await rpc('select leader_name from public.public_agenda_entries')).rows[0].leader_name,'QUEM EFETIVAMENTE ATUOU');
       assert.equal((await rpc('select * from public.event_assignment_history where assignment_id=$1',[assignment])).rows.length,2);
       await assert.rejects(()=>rpc("select public.update_event_assignment($1,'completed',$2,'Atuação')",[assignment,replacement]),/início/);
       const yesterday=(await rpc('select (current_date-1)::text date')).rows[0].date;

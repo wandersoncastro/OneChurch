@@ -18,7 +18,7 @@ test('private service minutes record members, guests and historical corrections'
  await t.test('member names come from the register while guests and ordered details are preserved',async()=>{
   items=[item(),item({kind:'leitura',member_id:null,name:'Convidado visitante',harp_number:'',book:'João',chapter:'3',verses:'16-18'})];
   await save(event,0,items);const d=(await rpc('select * from public.service_minutes where event_id=$1',[event])).rows[0];
-  assert.equal(d.version,1);assert.equal(d.items[0].name,'Pessoa 0');assert.equal(d.items[1].name,'Convidado visitante');assert.equal(d.items[1].verses,'16-18');assert.ok(d.context.title);
+  assert.equal(d.version,1);assert.equal(d.items[0].name,'PESSOA 0');assert.equal(d.items[1].name,'Convidado visitante');assert.equal(d.items[1].verses,'16-18');assert.ok(d.context.title);
   assert.equal((await rpc('select * from public.entries')).rows.length,0);
   await assert.rejects(()=>save(foreign,0,items),/indisponível/);
   await assert.rejects(()=>save(event,1,[item({member_id:members[3]})]),/abrangência/);
@@ -32,7 +32,7 @@ test('private service minutes record members, guests and historical corrections'
  await t.test('concurrent edits do not silently overwrite another saved version',async()=>{
   await save(event,1,[...items].reverse());await assert.rejects(()=>save(event,1,items),/outra pessoa/);
   const h=(await rpc('select * from public.service_minutes_history where event_id=$1 order by version',[event])).rows;
-  assert.equal(h.length,2);assert.equal(h[0].items[0].kind,'harpa');assert.equal(h[1].items[0].kind,'leitura');assert.equal(h[1].actor_name,'Secretaria');
+  assert.equal(h.length,2);assert.equal(h[0].items[0].kind,'harpa');assert.equal(h[1].items[0].kind,'leitura');assert.equal(h[1].actor_name,'SECRETARIA');
  });
  await t.test('finalization freezes participation until a reasoned reopening, preserving all snapshots',async()=>{
   await save(event,2,items,true);await assert.rejects(()=>save(event,3,items),/Reabra/);
@@ -45,7 +45,7 @@ test('private service minutes record members, guests and historical corrections'
  await t.test('past snapshots retain member names after register changes and transfers',async()=>{
   await db.exec('reset role');await db.query("update public.members set name='Nome alterado',congregation_id=$1 where id=$2",[other,members[0]]);await identity(secretary);
   const d=(await rpc('select * from public.service_minutes where event_id=$1',[event])).rows[0];await save(event,d.version,d.items);
-  assert.equal((await rpc('select items from public.service_minutes where event_id=$1',[event])).rows[0].items[0].name,'Pessoa 0');
+  assert.equal((await rpc('select items from public.service_minutes where event_id=$1',[event])).rows[0].items[0].name,'PESSOA 0');
  });
  await t.test('treasury and anonymous cannot read or write private service minutes',async()=>{
   const id=randomUUID();await db.exec('reset role');await db.query('insert into auth.users(id,email) values($1,$2)',[id,id+'@example.test']);await db.query("insert into public.profiles(id,name,email,role) values($1,'Tesouro','t@example.test','tesoureiro')",[id]);await identity(id);

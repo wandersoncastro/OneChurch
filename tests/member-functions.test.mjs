@@ -51,14 +51,14 @@ test('ministry, departments, mandates and responsibility-based access',async t=>
   president=await lead('church',null,null,members[0],'presidente');
   await assert.rejects(()=>lead('congregation',branch,null,members[1],'dirigente'),/histórico primeiro/);
   await change(members[1],'auxiliar','2020-01-01');director=await lead('congregation',branch,null,members[1],'dirigente');
-  assert.equal((await rpc('select * from public.congregation_leaders() where congregation_id=$1',[branch])).rows[0].leader,'Pessoa 1');
+  assert.equal((await rpc('select * from public.congregation_leaders() where congregation_id=$1',[branch])).rows[0].leader,'PESSOA 1');
   await assert.rejects(()=>change(members[0],'membro','2024-01-01'),/conflita/);
  });
  await t.test('department events reuse recurrence and cannot cross local congregation boundaries',async()=>{
   const id=await f.event({department_id:local,weeks:2});assert.equal((await rpc('select department_id from public.church_events where id=$1',[id])).rows[0].department_id,local);
   assert.equal((await rpc('select count(*)::int n from public.church_events where department_id=$1',[local])).rows[0].n,2);
   await rpc('select public.set_event_publication($1,true,false)',[id]);
-  const published=(await rpc('select * from public.public_agenda_entries where id=$1',[id])).rows[0];assert.equal(published.department_name,'Louvor local');assert.equal('department_id' in published,false);
+  const published=(await rpc('select * from public.public_agenda_entries where id=$1',[id])).rows[0];assert.equal(published.department_name,'LOUVOR LOCAL');assert.equal('department_id' in published,false);
   await assert.rejects(()=>f.event({department_id:foreign}),/congregação do departamento/);
  });
  await t.test('congregation secretary manages local organization but cannot read other congregations or finance',async()=>{
@@ -78,6 +78,7 @@ test('ministry, departments, mandates and responsibility-based access',async t=>
  await t.test('department treasury sees only its own ledger and cannot operate general finance',async()=>{
   await rpc("select public.create_entry('oferta',$1,null,null,5000,'2026-01-01','Geral','pix')",[branch]);
   await identity(deptUser);assert.equal((await rpc('select * from public.members')).rows.length,0);
+  const options=(await rpc("select public.list_page('member_options') p")).rows[0].p;assert(options.rows.every(r=>!('cpf' in r)&&!('phone' in r)&&!('email' in r)));assert(!options.rows.some(r=>r.id===members[3]));assert.equal((await rpc("select public.list_page('members') p")).rows[0].p.total,0);
   const metadata=(await rpc('select * from public.departments')).rows;assert(metadata.some(d=>d.id===local));assert(!metadata.some(d=>d.id===foreign));
   deptEntry=(await rpc("select public.create_department_entry($1,'oferta',$2,null,2000,'2026-01-01','Oferta departamento','pix') id",[local,branch])).rows[0].id;
   const entries=(await rpc('select * from public.entries')).rows;assert.equal(entries.length,1);assert.equal(entries[0].department_id,local);

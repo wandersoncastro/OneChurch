@@ -7,7 +7,7 @@ test('local member management is scoped and preserves linked history',async t=>{
  const create=async(c=branch)=>(await rpc("insert into public.members(name,congregation_id) values('Novo membro',$1) returning id",[c])).rows[0].id;
  const remove=id=>rpc('select public.delete_member($1)',[id]);
  async function verifyLocal(){
-  const id=await create();await rpc("update public.members set name='Nome corrigido' where id=$1",[id]);assert.equal((await rpc('select name from public.members where id=$1',[id])).rows[0].name,'Nome corrigido');
+  const id=await create();await rpc("update public.members set name='Nome corrigido' where id=$1",[id]);assert.equal((await rpc('select name from public.members where id=$1',[id])).rows[0].name,'NOME CORRIGIDO');
   await assert.rejects(()=>create(other),/row-level security/);
   await assert.rejects(()=>rpc('update public.members set congregation_id=$1 where id=$2',[other,id]),/row-level security/);
   assert.equal((await rpc("update public.members set name='Tentativa' where id=$1 returning id",[members[3]])).rows.length,0);
