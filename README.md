@@ -105,6 +105,8 @@ Permissões locais para cadastrar, editar e excluir membros: [orientações da v
 
 ## Estrutura
 
+Seletores com autocomplete, labels em negrito e linhas alternadas: [orientações da versão 2.11.0](docs/AUTOCOMPLETE.md).
+
 Listagens paginadas, nomes em caixa alta e carregamento sob demanda: [orientações da versão 2.10.0](docs/PAGINACAO.md).
 
 Comprovantes opcionais de despesas, formatos e regras de competência: [orientações da versão 2.9.0](docs/COMPROVANTES-DESPESAS.md).

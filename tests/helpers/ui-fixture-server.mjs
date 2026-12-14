@@ -18,6 +18,7 @@ await f.rpc("select public.create_entry('despesa',$1,null,$2,7000,'2026-11-06','
 await f.rpc("select public.create_entry('oferta',$1,null,null,1000,'2026-12-05','Oferta de teste','pix')",[f.branch]);
 if(process.env.ONECHURCH_FIXTURE_CLOSING_ALERT==='1')await f.rpc("select public.open_first_accounting_month('2026-11-01')");
 if(process.env.ONECHURCH_FIXTURE_MEMBERS==='1')await f.rpc("insert into public.members(name,congregation_id) select 'Membro teste '||lpad(n::text,3,'0'),$1 from generate_series(1,81) n",[f.branch]);
+if(process.env.ONECHURCH_FIXTURE_CATALOGS==='1')await f.rpc("insert into public.congregations(name,kind) select 'Congregação teste '||lpad(n::text,2,'0'),'congregacao' from generate_series(1,33) n");
 const assetRoot=resolve(process.env.ONECHURCH_FIXTURE_DIST||'tmp/ui-fixture-web');
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.ico':'image/x-icon','.json':'application/json'};
 const tables=new Set(['profiles','congregations','members','expense_types','document_settings','audit','entries','church_events','event_assignments','event_assignment_history','departments','member_ministry_history','public_agenda_entries','public_notifications','porter_team','member_unavailability','department_projects','project_pledges','project_installments','service_minutes','service_minutes_history','accounting_period_history','expense_receipts']);

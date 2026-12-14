@@ -1,3 +1,4 @@
+import {StripedRows} from './StripedRows';
 import {usePage,useDebounced,fetchPage} from '../lib/pagination';
 import {PageControls} from './Pagination';
 import {MemberChoice} from './MemberChoice';
@@ -108,7 +109,7 @@ export function MemberCards({members,congregations,settings,selected,onSelect,on
     <Panel title="Selecionar membros para impressão">
       <Text style={ui.muted}>Marque até 5 membros. Cada carteirinha ocupa uma linha da folha A4, com frente e verso unidos para dobrar.</Text>
       <Field label="Buscar membro para impressão" value={search} onChangeText={setSearch} placeholder="Digite o nome do membro…"/>
-      {active.map(m=><Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(m.id)}} onPress={()=>toggle(m)} style={[ui.row,{padding:12,borderWidth:1,borderColor:ids.includes(m.id)?colors.orange:colors.border,borderRadius:8}]}><Text style={{fontSize:22,color:colors.orange}}>{ids.includes(m.id)?'☑':'☐'}</Text><View style={{flex:1}}><Text style={ui.text}>{m.name}</Text><Text style={ui.muted}>{congregations.find(c=>c.id===m.congregation_id)?.name}</Text></View></Pressable>)}
+      <StripedRows>{active.map(m=><Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:ids.includes(m.id)}} onPress={()=>toggle(m)} style={[ui.row,{padding:12,borderWidth:1,borderColor:ids.includes(m.id)?colors.orange:colors.border,borderRadius:8}]}><Text style={{fontSize:22,color:colors.orange}}>{ids.includes(m.id)?'☑':'☐'}</Text><View style={{flex:1}}><Text style={ui.text}>{m.name}</Text><Text style={ui.muted}>{congregations.find(c=>c.id===m.congregation_id)?.name}</Text></View></Pressable>)}</StripedRows>
       <PageControls data={list}/><Text style={ui.text}>{chosen.length} de 5 membros selecionados</Text>
       <View style={ui.row}><Button title="Imprimir folha A4" disabled={!sheet||busy} onPress={()=>exportSheet(true)}/><Button title="Salvar folha A4 em PDF" secondary disabled={!sheet||busy} onPress={()=>exportSheet(false)}/><Button title="Limpar seleção" secondary onPress={()=>{setIds([]);setChosenMembers({});setDocuments({});}}/></View>
       {chosen.length&&!sheet&&!error?<Text style={ui.muted}>Preparando folha A4…</Text>:null}

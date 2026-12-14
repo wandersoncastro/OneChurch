@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type TextInputProps, type StyleProp, type ViewStyle } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 
 export const colors={orange:'#c4470a',navy:'#202c3b',text:'#253045',muted:'#738094',border:'#e8ebf1',background:'#f5f6fa',green:'#238168',red:'#bf4b43'};
@@ -10,7 +10,7 @@ export const ui=StyleSheet.create({
   h2:{fontSize:17,fontWeight:'700',color:colors.text},
   text:{fontSize:16,color:colors.text,lineHeight:23},
   muted:{fontSize:14,color:colors.muted,lineHeight:22},
-  label:{fontSize:14,color:'#596579',marginBottom:7},
+  label:{fontSize:14,fontWeight:'700',color:'#596579',marginBottom:7},
   field:{minHeight:46,borderWidth:1,borderColor:'#dfe4ec',borderRadius:9,paddingHorizontal:13,paddingVertical:11,fontSize:16,color:colors.text,backgroundColor:'#fff'},
   fieldWrap:{marginBottom:16,flexGrow:1,minWidth:180},
   button:{backgroundColor:colors.orange,paddingHorizontal:18,paddingVertical:12,borderRadius:9,minHeight:44,alignItems:'center',justifyContent:'center'},
@@ -37,7 +37,7 @@ export function Choice({label,value,onChange,items,disabled=false}:{label:string
   const height=Platform.OS==='android'?Math.ceil(32+24*Math.max(1,fontScale)):Platform.OS==='ios'?216:44;
   return <View style={ui.fieldWrap}><Text style={ui.label}>{label}</Text><View style={[ui.field,{paddingVertical:0,paddingHorizontal:0,minHeight:height+2}]}><Picker accessibilityLabel={label} prompt={label} enabled={!disabled} selectedValue={value} onValueChange={value=>onChange(String(value))} dropdownIconColor={colors.text} style={{color:colors.text,height,width:'100%',borderWidth:0,backgroundColor:'transparent'}}>{items.map(item=><Picker.Item key={item.id} label={item.name} value={item.id}/>)}</Picker></View></View>;
 }
-export function Panel({title,children}:{title:string;children:React.ReactNode}){return <View style={[ui.card,{padding:0,gap:0,overflow:'hidden',marginBottom:24}]}><View style={{paddingVertical:22,paddingHorizontal:24,borderBottomWidth:1,borderColor:'#f1f2f6'}}><Text style={ui.h2}>{title}</Text></View><View style={{padding:24,gap:14}}>{children}</View></View>;}
+export function Panel({title,children,style}:{title:string;children:React.ReactNode;style?:StyleProp<ViewStyle>}){return <View style={[ui.card,{padding:0,gap:0,overflow:'hidden',marginBottom:24},style]}><View style={{paddingVertical:22,paddingHorizontal:24,borderBottomWidth:1,borderColor:'#f1f2f6'}}><Text style={ui.h2}>{title}</Text></View><View style={{padding:24,gap:14}}>{children}</View></View>;}
 export function Badge({children}:{children:React.ReactNode}){const name=String(children);const tone=name==='Oferta'?{bg:'#eff3ff',fg:'#637ac0'}:name==='Despesa'?{bg:'#fff0ed',fg:'#c76c53'}:['Estornado','Inativo'].includes(name)?{bg:'#f0f1f3',fg:'#778091'}:{bg:'#fff4df',fg:'#a47722'};return <View style={[ui.badge,{backgroundColor:tone.bg}]}><Text style={[ui.badgeText,{color:tone.fg}]}>{children}</Text></View>;}
 export function Editor({title,children,onClose,onSave,busy,error,readOnly=false,footer}:{title:string;children:React.ReactNode;onClose:()=>void;onSave?:()=>void;busy?:boolean;error?:string;readOnly?:boolean;footer?:React.ReactNode}){
   const {width}=useWindowDimensions();const columns=width>760;
